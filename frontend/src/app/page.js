@@ -3,8 +3,8 @@ import { Icon } from "@/components/ui";
 
 const STEPS = [
   ["tune", "Pick a topic", "Choose one of five topics and Easy, Medium or Hard."],
-  ["forum", "Answer 6 questions", "Multiple choice, or write code for DSA."],
-  ["monitoring", "Get your report", "A score out of 100, strengths and what to revise."],
+  ["forum", "Answer 6 questions", "Freshly written by AI: multiple choice, or code for DSA."],
+  ["monitoring", "Get your report", "The AI scores you out of 100 and says what to revise."],
 ];
 const TOPICS = ["Python", "SQL", "Java", "DSA", "System Design"];
 

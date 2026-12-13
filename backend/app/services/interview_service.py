@@ -17,7 +17,7 @@ from app.schemas.interview import (
 )
 from app.schemas.report import Report
 from app.services import report_service
-from app.services.question_bank import QuestionProvider
+from app.services.question_generator import TOPICS, generate_questions
 from app.store.sqlite_store import SessionStore
 
 
@@ -36,9 +36,8 @@ def _check_answer(question: dict, body: AnswerRequest) -> dict:
 
 
 class InterviewService:
-    def __init__(self, settings: Settings, bank: QuestionProvider, store: SessionStore, groq):
+    def __init__(self, settings: Settings, store: SessionStore, groq):
         self.s = settings
-        self.bank = bank
         self.store = store
         self.groq = groq
 
@@ -48,10 +47,21 @@ class InterviewService:
             raise session_not_found()
         return session
 
-    def start(self, client_id: str, topic: str, difficulty: str) -> StartResponse:
-        if topic not in self.bank.topics():
-            raise AppError(422, "validation_error", f"topic: must be one of {self.bank.topics()}")
-        questions = self.bank.pick(topic, difficulty, self.s.questions_per_interview)
+    def seen_questions(self, client_id: str) -> list[tuple[str, str, str]]:
+        """Every question this browser has been asked, newest first, as (topic, difficulty, text)."""
+        seen: dict[str, tuple[str, str, str]] = {}
+        for s in self.store.list_sessions(client_id):
+            for q in s["questions"]:
+                seen.setdefault(q["text"], (s["topic"], s["difficulty"], q["text"]))
+        return list(seen.values())
+
+    async def start(self, client_id: str, topic: str, difficulty: str) -> StartResponse:
+        if topic not in TOPICS:
+            raise AppError(422, "validation_error", f"topic: must be one of {TOPICS}")
+        avoid = [text.split("\n")[0][:150] for t, _, text in self.seen_questions(client_id) if t == topic]
+        questions = await generate_questions(
+            self.groq, topic, difficulty, self.s.questions_per_interview, avoid[:30]
+        )
         session_id = str(uuid.uuid4())
         self.store.create(session_id, client_id, topic, difficulty, questions)
         return StartResponse(

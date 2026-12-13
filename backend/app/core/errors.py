@@ -31,15 +31,19 @@ def interview_not_finished() -> AppError:
 
 
 def model_busy() -> AppError:
-    return AppError(503, "model_busy", "The scorer is busy. Please try again in a moment.")
+    return AppError(503, "model_busy", "The AI is busy. Please try again in a moment.")
 
 
 def model_unavailable() -> AppError:
-    return AppError(503, "model_unavailable", "Scoring is unavailable right now.")
+    return AppError(503, "model_unavailable", "The AI service is unavailable right now.")
 
 
 def report_invalid() -> AppError:
     return AppError(502, "report_invalid", "We couldn't build your report. Try again.")
+
+
+def questions_invalid() -> AppError:
+    return AppError(502, "questions_invalid", "We couldn't create your questions. Try again.")
 
 
 def register_handlers(app: FastAPI) -> None:

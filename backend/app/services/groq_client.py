@@ -16,7 +16,7 @@ class GroqClient:
     def __init__(self, settings: Settings):
         self._s = settings
 
-    async def complete(self, system: str, user: str) -> str:
+    async def complete(self, system: str, user: str, temperature: float = 0.2) -> str:
         """Return the model's text. Raises AppError (503) when busy or unavailable."""
         if not self._s.groq_api_key:
             log.error("GROQ_API_KEY is not set")
@@ -24,7 +24,7 @@ class GroqClient:
 
         payload = {
             "model": self._s.groq_model,
-            "temperature": 0.2,
+            "temperature": temperature,
             "response_format": {"type": "json_object"},
             "messages": [
                 {"role": "system", "content": system},

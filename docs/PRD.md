@@ -5,22 +5,22 @@
 | Status | Draft v2 |
 | Backend | Python 3.12, FastAPI, SQLite |
 | Frontend | Next.js (JavaScript) and Tailwind CSS, based on the Stitch designs |
-| AI | Groq (Groq API), used only to score the interview at the end |
+| AI | Groq API, writes the questions and scores the answers |
 | Hosting | Render.com, two services (API and web) from one repo |
 
 ---
 
 ## 1. Overview
 
-A candidate picks a **topic** from a dropdown and a **difficulty**. The app asks **6 questions** chosen from a **static question bank**, one at a time. At the end, **Groq evaluates all the answers** and the candidate sees a **report**.
+A candidate picks a **topic** from a dropdown and a **difficulty**. The app asks **6 questions** written by AI for that interview, one at a time. At the end, **Groq evaluates all the answers** and the candidate sees a **report**.
 
 **Users:** students preparing for technical interviews.
 
 ### What changed from v1
 | v1 | v2 (MVP) |
 |----|----------|
-| AI asks and reacts to every question | Questions come from a static bank. AI is used only for the final score |
-| Free-text topic box | Dropdown of bank topics |
+| AI asks and reacts to every question | AI writes the questions and scores the answers |
+| Free-text topic box | Dropdown of topics |
 | In-memory sessions | SQLite sessions |
 | Plain HTML/CSS/JS frontend | Next.js (JavaScript), placeholder for now |
 
@@ -51,10 +51,10 @@ Screens marked *added* are suggestions beyond the original list.
 | 9 | **Session review** *added* | `/sessions/[id]` | Each question with the answer given, the report, "Retry this interview" |
 | 10 | **Bookmarks** | `/bookmarks` | Saved questions grouped by topic, remove, practise again |
 | 11 | **Performance dashboard** | `/performance` | Score trend, average by topic and difficulty, pass rate, streak, most frequent topics to revise |
-| 12 | **Question bank** *added* | `/questions` | Browse the 150 questions by topic and difficulty, bookmark any |
+| 12 | **Past questions** *added* | `/questions` | Browse every question you have been asked, by topic and difficulty, and bookmark any |
 | 13 | **Error, empty and not-found states** *added* | (states) | "No sessions yet", "No bookmarks yet", scorer busy + Retry, session not found |
 
-**Navigation:** Home, Dashboard, New interview, My sessions, Bookmarks, Performance, Question bank. A top pill bar, which scrolls sideways on mobile.
+**Navigation:** Home, Dashboard, New interview, My sessions, Bookmarks, Performance, Past questions. A top pill bar, which scrolls sideways on mobile.
 
 **Flow:** Home → Dashboard → Configuration → Loading → Generated questions → Answer practice → Loading → Report → Sessions / Performance.
 
@@ -62,22 +62,23 @@ Screens marked *added* are suggestions beyond the original list.
 
 ## 3. Functional Requirements
 
-### 3.1 Question bank
-- Static file `backend/app/data/questions.json`.
+### 3.1 Question generation
+- **Nothing is preset.** Groq writes 6 new questions when an interview starts.
 - **Topics:** Python, SQL, Java, DSA, System Design. **Difficulties:** Easy, Medium, Hard.
-- **10 questions** per topic and difficulty (150 total); each interview picks 6 at random.
-- **Python, SQL, Java, System Design:** multiple choice with 4 options, one correct. Options are shuffled per interview. Each has a concept tag and a short explanation.
-- **DSA:** coding problems answered in a code editor with autocomplete. Languages: Python, JavaScript, Java, each with starter code.
+- **Python, SQL, Java, System Design:** multiple choice, 4 options, shuffled by the server. Each has a concept and an explanation.
+- **DSA:** coding problems with a function name, parameters and Java signature, from which the server builds starter code.
+- The prompt lists up to 30 questions this browser has already seen on the topic, to avoid repeats.
+- Output is schema-validated and retried once, then `502 questions_invalid`; no session is created.
 
 ### 3.2 Scoring
-- **Multiple choice:** marked by the server. No AI call and no API key needed. Score is the share of correct answers; strengths, improvements and revision topics come from the question tags and explanations.
-- **DSA:** Groq reviews the six solutions and returns JSON, validated by the server. **Code is not executed.**
+- Groq reviews and scores **every** interview. For multiple choice it is given the options, the candidate's choices and the answer key, and is asked to flag a wrong key.
+- **Code is not executed.**
 - Correct answers are never sent to the browser until all 6 questions are answered.
 
 ### 3.3 Rules
 | ID | Rule |
 |----|------|
-| R1 | Topic must be one of the bank topics. Difficulty is exactly `Easy`, `Medium` or `Hard`. |
+| R1 | Topic must be one of the listed topics. Difficulty is exactly `Easy`, `Medium` or `Hard`. |
 | R2 | An interview has **exactly 6 questions**, enforced by the server. |
 | R3 | The report always has `score` (integer 0–100), `verdict` (`Pass`/`Fail`), and three lists: `strengths`, `improvements`, `revise_topics`. |
 | R4 | The Groq API key lives only on the backend (environment variable). It never reaches the browser or the repository. |
@@ -104,14 +105,14 @@ Next.js (Render web service)
         │  JSON over HTTP  (NEXT_PUBLIC_API_URL)
         ▼
 FastAPI (Render web service)
-   ├── routes ── interview_service ── QuestionProvider (StaticQuestionBank)
+   ├── routes ── interview_service ── question_generator ── Groq API
    │                    │
    │                    ├── SessionStore (SQLite)
    │                    └── report_service ── GroqClient ── Groq API
    └── config (env vars)
 ```
 
-`QuestionProvider` is an interface. The MVP implements it with the static bank. An AI provider can replace it later without changing routes or the frontend.
+Questions are generated once, when the interview starts, and stored with the session so they stay the same on refresh.
 
 ---
 
@@ -140,14 +141,12 @@ Interview-AI-Coach/
 │   │   │   ├── interview.py
 │   │   │   └── report.py
 │   │   ├── services/
-│   │   │   ├── question_bank.py   # QuestionProvider + StaticQuestionBank
+│   │   │   ├── question_generator.py  # AI-written questions, validated
 │   │   │   ├── interview_service.py
 │   │   │   ├── report_service.py  # prompt, parse, validate, retry
 │   │   │   └── groq_client.py     # Groq HTTP client, retry/backoff
 │   │   ├── store/
 │   │   │   └── sqlite_store.py
-│   │   └── data/
-│   │       └── questions.json
 │   └── tests/
 │       ├── conftest.py            # fake Groq client, temp DB
 │       ├── test_topics.py
@@ -172,7 +171,7 @@ Interview-AI-Coach/
         │   │   └── [id]/page.js       # Session review
         │   ├── bookmarks/page.js
         │   ├── performance/page.js
-        │   ├── questions/page.js      # Question bank
+        │   ├── questions/page.js      # Past questions
         │   └── not-found.js
         ├── components/                # Nav, Loader, QuestionCard, ScoreGauge, charts, EmptyState
         └── lib/                       # API client, client id
@@ -244,7 +243,7 @@ Errors: `404 session_not_found`.
 | `DELETE /interviews/{id}` | My sessions |
 | `GET /bookmarks`, `POST /bookmarks`, `DELETE /bookmarks/{id}` | Bookmarks |
 | `GET /stats` (trend, averages, pass rate, streak, weak topics) | Dashboard, Performance |
-| `GET /questions?topic=&difficulty=` | Question bank |
+| `GET /questions` | Past questions |
 
 **Identity without login:** the browser creates a random id, keeps it in `localStorage`, and sends it as `X-Client-Id`. Sessions, bookmarks and stats are filtered by it (CORS must allow the header). History is per browser and is not secure user authentication.
 
@@ -293,7 +292,7 @@ Errors: `404 session_not_found`.
 
 | # | Milestone | Status |
 |---|-----------|--------|
-| 1 | Backend: SQLite, question bank, interview endpoints | Done |
+| 1 | Backend: SQLite, AI question generation, interview endpoints | Done |
 | 2 | Groq scoring and report endpoint | Done, not yet run against the real API |
 | 3 | Client id, sessions, bookmarks, stats, question browsing | Done |
 | 4 | Frontend screens from section 2, connected to the API | Done |
@@ -306,7 +305,7 @@ Errors: `404 session_not_found`.
 
 **Style:** calm, modern study tool. Light theme, generous whitespace, one indigo accent, rounded cards, readable sans-serif. Desktop first, works on mobile. All text on screen is plain text.
 
-**App shell:** left sidebar (Dashboard, New interview, My sessions, Bookmarks, Performance, Question bank) and a content area. The Home page has a top bar instead.
+**App shell:** left sidebar (Dashboard, New interview, My sessions, Bookmarks, Performance, Past questions) and a content area. The Home page has a top bar instead.
 
 1. **Home:** hero headline, one-line pitch, "Start practising" button, 3-step "how it works", topic cards.
 2. **Dashboard:** greeting, stat tiles (interviews, average score, pass rate, streak), "Resume interview" card, recent sessions, weak topics, "New interview" button.
@@ -319,7 +318,7 @@ Errors: `404 session_not_found`.
 9. **Session review:** report summary and an expandable list of question and answer pairs, "Retry".
 10. **Bookmarks:** question cards grouped by topic, filter, remove, "Practise".
 11. **Performance:** score trend line chart, average by topic bar chart, pass rate, streak, most common revision topics.
-12. **Question bank:** topic tabs, difficulty filter, searchable list with bookmark icons.
+12. **Past questions:** topic tabs, difficulty filter, searchable list with bookmark icons.
 13. **States:** empty (no sessions, no bookmarks, no data for charts), error banner with Retry, session not found, 404.
 
 ---

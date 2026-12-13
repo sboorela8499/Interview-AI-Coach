@@ -36,7 +36,7 @@ export default function Bookmarks() {
       {loading && <Skeleton />}
       <ErrorBanner error={error} onRetry={reload} />
       <ErrorBanner error={removeError} />
-      {data?.length === 0 && <EmptyState icon="bookmark" title="No bookmarks yet" text="Save questions during an interview or from the question bank." href="/questions" action="Browse questions" />}
+      {data?.length === 0 && <EmptyState icon="bookmark" title="No bookmarks yet" text="Save questions during an interview or from your past questions." href="/questions" action="See past questions" />}
       {shown.map((t) => (
         <section key={t} className="card mb-4">
           <div className="mb-3 flex items-center justify-between gap-3">

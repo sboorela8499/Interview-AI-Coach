@@ -42,7 +42,7 @@ export default function Configure() {
       <Stages current="Setup" />
       <PageHeader title="Configure your interview" subtitle="Pick a topic and a difficulty" />
       {starting ? (
-        <AiLoader messages={["Preparing your interview…", "Picking your questions…", "Almost ready…"]} />
+        <AiLoader messages={["Asking the AI for fresh questions…", "Writing your questions…", "Almost ready…"]} />
       ) : (
         <form onSubmit={start} className="card flex flex-col gap-6" noValidate>
           <ErrorBanner error={error} onRetry={reload} />
@@ -59,7 +59,7 @@ export default function Configure() {
             <Segmented label="Difficulty" options={["Easy", "Medium", "Hard"]} value={difficulty} onChange={setDifficulty} />
           </div>
           <p className="rounded-md border border-line bg-well px-4 py-3 text-[13px] text-muted">
-            {data?.questions_per_interview ?? 6} questions, one at a time. Your report is scored after the last answer.
+            {data?.questions_per_interview ?? 6} AI-generated questions, one at a time. The AI reviews and scores them after the last answer.
           </p>
           <button type="submit" className="btn-primary w-full !py-3.5" disabled={!valid}>Start interview</button>
         </form>

@@ -1,7 +1,6 @@
 import json
 
 from app.core.errors import model_busy, model_unavailable
-from app.services.question_bank import DATA_FILE
 
 GOOD = json.dumps(
     {"score": 72, "strengths": ["a"], "improvements": ["b"], "revise_topics": ["c"]}
@@ -77,16 +76,22 @@ def test_model_unavailable_hides_details(client, groq, finished_session):
     assert r.status_code == 503 and r.json()["error"]["code"] == "model_unavailable"
 
 
-def test_mcq_is_marked_without_the_model(client, groq):
-    body = client.post("/api/v1/interviews", json={"topic": "Java", "difficulty": "Hard"}).json()
-    sid = body["session_id"]
-    data = json.load(open(DATA_FILE))["Java"]["Hard"]
-    correct = {entry[0]: entry[1][0] for entry in data}
-    for i, q in enumerate(body["questions"]):
-        right = q["options"].index(correct[q["text"]])
-        choice = right if i < 4 else (right + 1) % 4
-        client.post(f"/api/v1/interviews/{sid}/answers", json={"choice": choice})
-    r = report(client, sid).json()
-    assert (r["score"], r["verdict"]) == (67, "Pass")
-    assert len(r["strengths"]) == 4 and len(r["improvements"]) == 2
-    assert groq.calls == 0
+def test_mcq_is_scored_by_the_model_with_the_answer_key(client, groq):
+    sid = client.post("/api/v1/interviews", json={"topic": "Java", "difficulty": "Hard"}).json()[
+        "session_id"
+    ]
+    for _ in range(6):
+        client.post(f"/api/v1/interviews/{sid}/answers", json={"choice": 0})
+    seen = {}
+    original = groq.complete
+
+    async def spy(system, user, temperature=0.2):
+        seen.update(system=system, user=user)
+        return await original(system, user, temperature)
+
+    groq.complete = spy
+    groq.replies = [GOOD]
+    assert report(client, sid).json()["score"] == 72
+    assert "multiple choice" in seen["system"]
+    assert seen["user"].count("Candidate chose:") == 6
+    assert seen["user"].count("Answer key:") == 6

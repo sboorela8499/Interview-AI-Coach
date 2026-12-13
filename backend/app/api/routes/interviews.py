@@ -16,12 +16,12 @@ router = APIRouter(prefix="/interviews")
 
 
 @router.post("", response_model=StartResponse, status_code=201)
-def start(
+async def start(
     body: StartRequest,
     client_id: str = Depends(get_client_id),
     svc: InterviewService = Depends(get_service),
 ):
-    return svc.start(client_id, body.topic, body.difficulty)
+    return await svc.start(client_id, body.topic, body.difficulty)
 
 
 @router.get("/{session_id}", response_model=SessionState)

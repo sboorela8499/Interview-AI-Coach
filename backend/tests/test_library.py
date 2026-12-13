@@ -44,13 +44,16 @@ def test_client_id_required(client):
 
 
 def test_bookmarks(client):
+    assert client.get("/api/v1/questions").json() == []
+    client.post("/api/v1/interviews", json={"topic": "SQL", "difficulty": "Easy"})
     q = client.get("/api/v1/questions").json()
-    assert len(q) == 150
+    assert len(q) == 6 and client.get("/api/v1/questions", headers=OTHER).json() == []
     first = client.post("/api/v1/bookmarks", json=q[0])
     assert first.status_code == 201
     assert client.post("/api/v1/bookmarks", json=q[0]).json()["id"] == first.json()["id"]
     assert len(client.get("/api/v1/bookmarks").json()) == 1
     assert client.get("/api/v1/bookmarks", headers=OTHER).json() == []
+    assert client.post("/api/v1/bookmarks", json=q[0], headers=OTHER).status_code == 422
     bad = {**q[0], "question": "made up"}
     assert client.post("/api/v1/bookmarks", json=bad).status_code == 422
     assert client.delete(f"/api/v1/bookmarks/{first.json()['id']}").status_code == 204

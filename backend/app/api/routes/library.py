@@ -40,8 +40,13 @@ def stats(client_id: str = Depends(get_client_id), svc: InterviewService = Depen
 
 
 @router.get("/questions", response_model=list[BankQuestion])
-def questions(svc: InterviewService = Depends(get_service)):
-    return [BankQuestion(topic=t, difficulty=d, question=q) for t, d, q in svc.bank.all()]
+def questions(
+    client_id: str = Depends(get_client_id), svc: InterviewService = Depends(get_service)
+):
+    """Questions this browser has been asked."""
+    return [
+        BankQuestion(topic=t, difficulty=d, question=q) for t, d, q in svc.seen_questions(client_id)
+    ]
 
 
 @router.get("/bookmarks", response_model=list[Bookmark])
@@ -57,8 +62,8 @@ def add_bookmark(
     client_id: str = Depends(get_client_id),
     svc: InterviewService = Depends(get_service),
 ):
-    if (body.topic, body.difficulty, body.question) not in svc.bank.all():
-        raise AppError(422, "validation_error", "Only bank questions can be bookmarked.")
+    if (body.topic, body.difficulty, body.question) not in svc.seen_questions(client_id):
+        raise AppError(422, "validation_error", "Only questions you were asked can be bookmarked.")
     return svc.store.add_bookmark(
         str(uuid.uuid4()), client_id, body.topic, body.difficulty, body.question
     )

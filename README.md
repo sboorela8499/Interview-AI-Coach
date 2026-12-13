@@ -1,0 +1,98 @@
+# AI Interview Coach
+
+Practise technical interviews with AI. Pick a topic and a difficulty, answer six freshly written questions, and get a score with feedback on what to revise.
+
+## Try it
+
+**https://interview-coach-web-zuy8.onrender.com**
+
+No sign-up needed. The site runs on Render's free plan, so:
+
+- The first visit after a quiet period can take 50 seconds or more while the server wakes up.
+- Your history is tied to your browser, and it is erased when the server restarts.
+
+## How it works
+
+1. Choose a topic: **Python, SQL, Java, DSA or System Design**.
+2. Choose **Easy, Medium or Hard**.
+3. Answer 6 questions written by AI for your interview.
+   - Python, SQL, Java and System Design are multiple choice.
+   - DSA questions are coding problems, with a code editor and autocomplete for Python, JavaScript and Java.
+4. Get a report: a score out of 100, Pass or Fail (60 or more passes), strengths, things to improve and topics to revise.
+
+You can also review past sessions, bookmark questions and track your performance over time.
+
+AI can be wrong, including about which answer is correct. Code is reviewed by reading it, not by running it.
+
+## Tech stack
+
+| Part | Technology |
+|---|---|
+| Frontend | Next.js (JavaScript), Tailwind CSS, CodeMirror |
+| Backend | Python, FastAPI |
+| Database | SQLite |
+| AI | Groq API (`openai/gpt-oss-120b` by default) |
+| Hosting | Render |
+
+## Run locally
+
+You need Python 3.12 or newer, Node.js 20.9 or newer, and a [Groq API key](https://console.groq.com/keys).
+
+```bash
+git clone https://github.com/sboorela8499/Interview-AI-Coach.git
+cd Interview-AI-Coach
+cp .env.example .env
+```
+
+Add your key to `.env` as `GROQ_API_KEY`. Then start the backend:
+
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
+
+In a second terminal, from the project folder, start the frontend:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:3000. The API documentation is at http://localhost:8000/docs.
+
+## Tests
+
+With the backend virtual environment active:
+
+```bash
+cd backend
+pytest
+```
+
+The tests use a stand-in for Groq, so they need no API key.
+
+## Configuration
+
+| Variable | Used by | Purpose |
+|---|---|---|
+| `GROQ_API_KEY` | Backend | Required to generate and score interviews. Never commit it. |
+| `GROQ_MODEL` | Backend | Groq model to use |
+| `ALLOWED_ORIGINS` | Backend | Frontend URLs allowed to call the API, comma-separated |
+| `DATABASE_PATH` | Backend | SQLite file location |
+| `NEXT_PUBLIC_API_URL` | Frontend | Backend URL. Read at build time |
+
+## Deploy on Render
+
+[`render.yaml`](render.yaml) defines both services. In Render, create a **Blueprint** from this repository, then set `GROQ_API_KEY`, `ALLOWED_ORIGINS` and `NEXT_PUBLIC_API_URL`. Pushes to `main` redeploy automatically.
+
+## Project layout
+
+```
+backend/    FastAPI app and tests
+frontend/   Next.js app
+docs/       Product requirements (PRD.md)
+```

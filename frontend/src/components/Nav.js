@@ -9,7 +9,7 @@ const LINKS = [
   ["/sessions", "My sessions"],
   ["/bookmarks", "Bookmarks"],
   ["/performance", "Performance"],
-  ["/questions", "Questions"],
+  ["/questions", "Past questions"],
 ];
 
 export default function Nav() {
