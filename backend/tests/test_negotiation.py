@@ -10,7 +10,7 @@ from app.negotiation.repository import NegotiationRepository
 from app.negotiation.routes import get_language_model, get_repository, get_transcriber
 from app.negotiation.scenarios import pick_ceiling
 from app.negotiation.schemas import StartRequest
-from app.negotiation.transcription import GroqTranscriber
+from app.negotiation.transcription import GroqTranscriber, spoken_text
 
 BASE = "/api/v1/negotiations"
 SETUP = {"scenario": "new_job", "role": "Backend engineer", "currency": "USD per year",
@@ -156,3 +156,12 @@ async def test_groq_transcriber(status, code):
         with pytest.raises(AppError) as e:
             await transcriber.transcribe("reply.webm", b"abc")
         assert e.value.code == code
+
+
+def test_text_invented_from_silence_is_dropped():
+    heard = {"text": "Thank you. I want 130.", "segments": [
+        {"text": " Thank you.", "no_speech_prob": 0.9},
+        {"text": " I want 130.", "no_speech_prob": 0.02},
+    ]}
+    assert spoken_text(heard) == "I want 130."
+    assert spoken_text({"text": " hello "}) == "hello"

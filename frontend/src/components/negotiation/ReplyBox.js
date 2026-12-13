@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useMicrophones } from "@/components/negotiation/useMicrophones";
 import { useRecorder } from "@/components/negotiation/useRecorder";
 import { stopSpeaking } from "@/components/negotiation/speech";
 import { ErrorBanner, Icon } from "@/components/ui";
@@ -11,6 +12,8 @@ export default function ReplyBox({ onSend, sending }) {
   const [text, setText] = useState("");
   const [transcribing, setTranscribing] = useState(false);
   const [error, setError] = useState(null);
+
+  const microphones = useMicrophones();
 
   const recorder = useRecorder(async (audio) => {
     setTranscribing(true);
@@ -23,7 +26,7 @@ export default function ReplyBox({ onSend, sending }) {
     } finally {
       setTranscribing(false);
     }
-  });
+  }, { deviceId: microphones.deviceId, onOpen: microphones.refresh });
 
   async function send(e) {
     e.preventDefault();
@@ -50,6 +53,29 @@ export default function ReplyBox({ onSend, sending }) {
         <Icon name={recorder.recording ? "stop_circle" : "mic"} className="text-[22px]" />
         {recorder.recording ? "Stop recording" : transcribing ? "Writing down what you said…" : "Speak your reply"}
       </button>
+      {recorder.recording && (
+        <div className="flex items-center gap-3 text-[13px] text-muted">
+          <span>Speak when the bar moves</span>
+          <div className="h-2 flex-1 overflow-hidden rounded-full bg-track" role="meter" aria-label="Microphone level" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(recorder.level * 100)}>
+            <div className="h-full rounded-full bg-success" style={{ width: `${recorder.level * 100}%` }} />
+          </div>
+        </div>
+      )}
+      {microphones.devices.length > 1 && (
+        <label className="flex flex-col gap-2 text-[13px] font-medium">
+          Microphone
+          <select className="field !py-2" value={microphones.deviceId} onChange={(e) => microphones.choose(e.target.value)} disabled={recorder.recording}>
+            <option value="">System default</option>
+            {microphones.devices.map((d) => <option key={d.deviceId} value={d.deviceId}>{d.label}</option>)}
+          </select>
+        </label>
+      )}
+      {recorder.lastRecording && !recorder.recording && (
+        <label className="flex flex-col gap-2 text-[13px] font-medium">
+          Your last recording
+          <audio controls src={recorder.lastRecording} className="w-full" />
+        </label>
+      )}
       <label className="flex flex-col gap-2 text-[13px] font-medium">
         Your reply (check it before sending, or type instead)
         <textarea className="field min-h-24" maxLength={1500} value={text} onChange={(e) => setText(e.target.value)} />

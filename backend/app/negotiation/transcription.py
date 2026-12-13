@@ -13,6 +13,7 @@ log = logging.getLogger("app.transcription")
 MODEL = "whisper-large-v3-turbo"
 MAX_AUDIO_BYTES = 5 * 1024 * 1024
 AUDIO_TYPES = {"webm", "mp4", "m4a", "ogg", "wav", "mp3"}
+_NO_SPEECH = 0.6  # above this, "words" are usually invented from silence or noise
 
 
 class Transcriber(Protocol):
@@ -31,6 +32,15 @@ def check_audio(filename: str, audio: bytes) -> str:
     return f"reply.{extension}"
 
 
+def spoken_text(result: dict) -> str:
+    segments = result.get("segments")
+    if not segments:
+        return str(result.get("text", "")).strip()
+    return "".join(
+        str(s.get("text", "")) for s in segments if s.get("no_speech_prob", 0) <= _NO_SPEECH
+    ).strip()
+
+
 class GroqTranscriber:
     def __init__(self, settings: Settings, transport: httpx.AsyncBaseTransport | None = None):
         self._s = settings
@@ -45,13 +55,13 @@ class GroqTranscriber:
                 r = await client.post(
                     f"{self._s.groq_base_url}/audio/transcriptions",
                     headers={"Authorization": f"Bearer {self._s.groq_api_key}"},
-                    data={"model": MODEL, "language": "en", "response_format": "json"},
+                    data={"model": MODEL, "language": "en", "response_format": "verbose_json", "temperature": "0"},
                     files={"file": (filename, audio)},
                 )
         except (httpx.TimeoutException, httpx.TransportError):
             raise model_busy()
         if r.status_code == 200:
-            return str(r.json().get("text", "")).strip()
+            return spoken_text(r.json())
         if r.status_code == 429 or r.status_code >= 500:
             raise model_busy()
         log.error("Groq transcription returned %s: %s", r.status_code, r.text[:300])
