@@ -23,13 +23,14 @@ function clientId() {
 }
 
 async function request(path, { method = "GET", body } = {}) {
+  const isForm = typeof FormData !== "undefined" && body instanceof FormData;
   let res;
   try {
     res = await fetch(`${BASE}/api/v1${path}`, {
       method,
       cache: "no-store",
-      headers: { "X-Client-Id": clientId(), ...(body && { "Content-Type": "application/json" }) },
-      body: body && JSON.stringify(body),
+      headers: { "X-Client-Id": clientId(), ...(body && !isForm && { "Content-Type": "application/json" }) },
+      body: isForm ? body : body && JSON.stringify(body),
     });
   } catch {
     throw new ApiError("network", "Can't reach the server. Check your connection and try again.", 0);
@@ -60,6 +61,11 @@ export const api = {
   remove: (id) => request(`/interviews/${encodeURIComponent(id)}`, { method: "DELETE" }),
   sessions: () => request("/sessions"),
   stats: () => request("/stats"),
+  reviewResume: (file) => {
+    const form = new FormData();
+    form.append("file", file);
+    return request("/resume/review", { method: "POST", body: form });
+  },
   questions: () => request("/questions"),
   bookmarks: () => request("/bookmarks"),
   addBookmark: (b) => request("/bookmarks", { method: "POST", body: b }),

@@ -52,7 +52,7 @@ export function AverageBars({ rows }) {
   return (
     <ul className="flex flex-col gap-3">
       {rows.map((r) => (
-        <li key={r.name} title={`${r.name}: average ${r.average} from ${r.count} interview(s)`} className="group grid grid-cols-[7.5rem_1fr_2.5rem] items-center gap-3">
+        <li key={r.name} title={r.title ?? `${r.name}: average ${r.average} from ${r.count} interview(s)`} className="group grid grid-cols-[7.5rem_1fr_2.5rem] items-center gap-3">
           <span className="truncate text-[13px] text-muted group-hover:text-fg">{r.name}</span>
           <span className="h-3 rounded-r bg-track">
             <span className="block h-3 rounded-r bg-primary group-hover:bg-primary-ink" style={{ width: `${r.average}%` }} />

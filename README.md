@@ -20,6 +20,10 @@ No sign-up needed. The site runs on Render's free plan, so:
    - DSA questions are coding problems, with a code editor and autocomplete for Python, JavaScript and Java.
 4. Get a report: a score out of 100, Pass or Fail (60 or more passes), strengths, things to improve and topics to revise.
 
+### Resume reviewer
+
+Upload a resume (PDF, DOCX or TXT, up to 2 MB) on the **Resume** page to get an ATS score out of 100 and a prioritised list of fixes. Suggestions reword what is already there; they don't ask you to add skills you don't have. The file isn't stored, and email addresses and phone numbers are removed before it is sent to Groq.
+
 You can also review past sessions, bookmark questions and track your performance over time.
 
 AI can be wrong, including about which answer is correct. Code is reviewed by reading it, not by running it.

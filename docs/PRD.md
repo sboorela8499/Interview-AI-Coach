@@ -329,3 +329,23 @@ Errors: `404 session_not_found`.
 2. Is a Pass threshold of 60 right, or should it vary by difficulty?
 3. Will you upgrade Render to a plan with a persistent disk? Without it, sessions, bookmarks and performance history are erased on every deploy.
 4. Is per-browser history (no login) enough, or do you want accounts?
+
+---
+
+## 13. Resume Reviewer
+
+**Screen:** `/resume`. Upload, loading, then result.
+
+**`POST /api/v1/resume/review`** (multipart field `file`, header `X-Client-Id`) returns `ats_score`, `categories`, `summary`, `strengths` and `fixes` (`section`, `issue`, `fix`, `priority`, optional `before` and `after`).
+
+| Rule | Detail |
+|---|---|
+| Files | PDF (up to 5 pages), DOCX or TXT; 2 MB; 200 to 12,000 characters of text |
+| Score | Groq scores formatting, structure, impact, clarity and keywords; the server weights them 20/20/30/20/10 |
+| Honesty | The prompt forbids new skills or facts, and `guard.py` also removes suggestions and rewrites that introduce them |
+| Privacy | Nothing is stored; emails and phone numbers are redacted before the model sees the text |
+| Errors | `413 file_too_large`, `415 unsupported_file`, `422 resume_unreadable`, `422 not_a_resume`, `502 review_invalid`, `503 model_busy` / `model_unavailable` |
+
+**Design:** the feature lives in `backend/app/resume/`, one responsibility per file. New file formats are added as new extractors, and the reviewer depends on a language model interface rather than on Groq.
+
+**Limits:** the score is an estimate and is not matched against a job description. The fabrication check is a heuristic.
