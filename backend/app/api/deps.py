@@ -5,7 +5,7 @@ from fastapi import Header
 
 from app.core.config import get_settings
 from app.core.errors import AppError
-from app.services.grok_client import GrokClient
+from app.services.groq_client import GroqClient
 from app.services.interview_service import InterviewService
 from app.services.question_bank import StaticQuestionBank
 from app.store.sqlite_store import SessionStore
@@ -17,7 +17,7 @@ def get_service() -> InterviewService:
     store = SessionStore(settings.database_path)
     if settings.session_ttl_days > 0:
         store.purge_older_than(settings.session_ttl_days)
-    return InterviewService(settings, StaticQuestionBank(), store, GrokClient(settings))
+    return InterviewService(settings, StaticQuestionBank(), store, GroqClient(settings))
 
 
 def get_client_id(x_client_id: str = Header(default="")) -> str:

@@ -36,11 +36,11 @@ def _check_answer(question: dict, body: AnswerRequest) -> dict:
 
 
 class InterviewService:
-    def __init__(self, settings: Settings, bank: QuestionProvider, store: SessionStore, grok):
+    def __init__(self, settings: Settings, bank: QuestionProvider, store: SessionStore, groq):
         self.s = settings
         self.bank = bank
         self.store = store
-        self.grok = grok
+        self.groq = groq
 
     def _load(self, session_id: str, client_id: str) -> dict:
         session = self.store.get(session_id, client_id)
@@ -114,7 +114,7 @@ class InterviewService:
         if s["report"] is not None:
             return s["report"]
         report = await report_service.generate_report(
-            self.grok, self.s, s["topic"], s["difficulty"], s["questions"], s["answers"]
+            self.groq, self.s, s["topic"], s["difficulty"], s["questions"], s["answers"]
         )
         self.store.save_report(session_id, report)
         return report

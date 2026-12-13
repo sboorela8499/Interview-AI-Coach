@@ -5,7 +5,7 @@ from pydantic import ValidationError
 
 from app.core.config import Settings
 from app.core.errors import report_invalid
-from app.schemas.report import GrokReport, Report
+from app.schemas.report import ModelReport, Report
 
 log = logging.getLogger("app.report")
 
@@ -57,7 +57,7 @@ def parse_report(raw: str, pass_score: int) -> Report:
     start, end = text.find("{"), text.rfind("}")
     if start == -1 or end == -1:
         raise ValueError("no JSON object")
-    parsed = GrokReport(**json.loads(text[start : end + 1]))
+    parsed = ModelReport(**json.loads(text[start : end + 1]))
     return Report(
         score=parsed.score,
         verdict="Pass" if parsed.score >= pass_score else "Fail",

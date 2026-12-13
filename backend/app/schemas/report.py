@@ -11,7 +11,7 @@ class Report(BaseModel):
     revise_topics: list[str]
 
 
-class GrokReport(BaseModel):
+class ModelReport(BaseModel):
     """What we accept from the model. Verdict is derived by the server."""
 
     score: int

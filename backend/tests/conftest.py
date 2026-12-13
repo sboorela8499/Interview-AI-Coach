@@ -15,7 +15,7 @@ CLIENT_ID = "11111111-1111-1111-1111-111111111111"
 CODE = {"code": "def solve(): return 1", "language": "python"}
 
 
-class FakeGrok:
+class FakeGroq:
     """Returns queued replies. An Exception in the queue is raised instead."""
 
     def __init__(self):
@@ -31,14 +31,14 @@ class FakeGrok:
 
 
 @pytest.fixture
-def grok():
-    return FakeGrok()
+def groq():
+    return FakeGroq()
 
 
 @pytest.fixture
-def client(grok):
-    settings = Settings(xai_api_key="test", database_path=":memory:")
-    svc = InterviewService(settings, StaticQuestionBank(), SessionStore(":memory:"), grok)
+def client(groq):
+    settings = Settings(groq_api_key="test", database_path=":memory:")
+    svc = InterviewService(settings, StaticQuestionBank(), SessionStore(":memory:"), groq)
     app.dependency_overrides[get_service] = lambda: svc
     yield TestClient(app, raise_server_exceptions=False, headers={"X-Client-Id": CLIENT_ID})
     app.dependency_overrides.clear()

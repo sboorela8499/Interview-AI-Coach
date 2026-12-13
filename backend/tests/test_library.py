@@ -11,9 +11,9 @@ REPORT = json.dumps(
 )
 
 
-def test_sessions_and_stats(client, grok, finished_session):
+def test_sessions_and_stats(client, groq, finished_session):
     assert client.get("/api/v1/sessions").json()[0]["status"] == "awaiting_report"
-    grok.replies = [REPORT]
+    groq.replies = [REPORT]
     client.post(f"/api/v1/interviews/{finished_session}/report")
     row = client.get("/api/v1/sessions").json()[0]
     assert (row["status"], row["score"], row["answered"]) == ("completed", 80, 6)

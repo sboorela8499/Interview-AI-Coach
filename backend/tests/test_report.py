@@ -20,8 +20,8 @@ def test_report_too_early(client):
     assert r.status_code == 409 and r.json()["error"]["code"] == "interview_not_finished"
 
 
-def test_report_ok_and_idempotent(client, grok, finished_session):
-    grok.replies = [GOOD]
+def test_report_ok_and_idempotent(client, groq, finished_session):
+    groq.replies = [GOOD]
     r = report(client, finished_session)
     assert r.status_code == 200
     assert r.json() == {
@@ -32,52 +32,52 @@ def test_report_ok_and_idempotent(client, grok, finished_session):
         "revise_topics": ["c"],
     }
     assert report(client, finished_session).json()["score"] == 72
-    assert grok.calls == 1  # second call served from the database
+    assert groq.calls == 1  # second call served from the database
 
 
-def test_verdict_is_derived_and_score_clamped(client, grok, finished_session):
-    grok.replies = ['{"score": 250, "strengths": [], "improvements": [], "revise_topics": []}']
+def test_verdict_is_derived_and_score_clamped(client, groq, finished_session):
+    groq.replies = ['{"score": 250, "strengths": [], "improvements": [], "revise_topics": []}']
     r = report(client, finished_session).json()
     assert r["score"] == 100 and r["verdict"] == "Pass"
 
 
-def test_fail_verdict(client, grok, finished_session):
-    grok.replies = ['{"score": 59, "strengths": [], "improvements": [], "revise_topics": []}']
+def test_fail_verdict(client, groq, finished_session):
+    groq.replies = ['{"score": 59, "strengths": [], "improvements": [], "revise_topics": []}']
     assert report(client, finished_session).json()["verdict"] == "Fail"
 
 
-def test_json_wrapped_in_code_fence(client, grok, finished_session):
-    grok.replies = ["```json\n" + GOOD + "\n```"]
+def test_json_wrapped_in_code_fence(client, groq, finished_session):
+    groq.replies = ["```json\n" + GOOD + "\n```"]
     assert report(client, finished_session).status_code == 200
 
 
-def test_invalid_json_retries_once_then_succeeds(client, grok, finished_session):
-    grok.replies = ["not json at all", GOOD]
+def test_invalid_json_retries_once_then_succeeds(client, groq, finished_session):
+    groq.replies = ["not json at all", GOOD]
     assert report(client, finished_session).status_code == 200
-    assert grok.calls == 2
+    assert groq.calls == 2
 
 
-def test_invalid_json_twice_gives_502_and_can_retry(client, grok, finished_session):
-    grok.replies = ["nope", '{"score": "high"}']
+def test_invalid_json_twice_gives_502_and_can_retry(client, groq, finished_session):
+    groq.replies = ["nope", '{"score": "high"}']
     r = report(client, finished_session)
     assert r.status_code == 502 and r.json()["error"]["code"] == "report_invalid"
-    grok.replies = [GOOD]
+    groq.replies = [GOOD]
     assert report(client, finished_session).status_code == 200
 
 
-def test_model_busy(client, grok, finished_session):
-    grok.replies = [model_busy()]
+def test_model_busy(client, groq, finished_session):
+    groq.replies = [model_busy()]
     r = report(client, finished_session)
     assert r.status_code == 503 and r.json()["error"]["code"] == "model_busy"
 
 
-def test_model_unavailable_hides_details(client, grok, finished_session):
-    grok.replies = [model_unavailable()]
+def test_model_unavailable_hides_details(client, groq, finished_session):
+    groq.replies = [model_unavailable()]
     r = report(client, finished_session)
     assert r.status_code == 503 and r.json()["error"]["code"] == "model_unavailable"
 
 
-def test_mcq_is_marked_without_the_model(client, grok):
+def test_mcq_is_marked_without_the_model(client, groq):
     body = client.post("/api/v1/interviews", json={"topic": "Java", "difficulty": "Hard"}).json()
     sid = body["session_id"]
     data = json.load(open(DATA_FILE))["Java"]["Hard"]
@@ -89,4 +89,4 @@ def test_mcq_is_marked_without_the_model(client, grok):
     r = report(client, sid).json()
     assert (r["score"], r["verdict"]) == (67, "Pass")
     assert len(r["strengths"]) == 4 and len(r["improvements"]) == 2
-    assert grok.calls == 0
+    assert groq.calls == 0

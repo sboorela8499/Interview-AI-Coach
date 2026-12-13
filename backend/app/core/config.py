@@ -6,10 +6,10 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=("../.env", ".env"), extra="ignore")
 
-    xai_api_key: str = ""
-    xai_model: str = "grok-4"
-    xai_base_url: str = "https://api.x.ai/v1"
-    xai_timeout_seconds: float = 30.0
+    groq_api_key: str = ""
+    groq_model: str = "openai/gpt-oss-120b"
+    groq_base_url: str = "https://api.groq.com/openai/v1"
+    groq_timeout_seconds: float = 30.0
     allowed_origins: str = "http://localhost:3000"
     database_path: str = "data/app.db"
     questions_per_interview: int = 6

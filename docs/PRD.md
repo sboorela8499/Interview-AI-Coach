@@ -5,14 +5,14 @@
 | Status | Draft v2 |
 | Backend | Python 3.12, FastAPI, SQLite |
 | Frontend | Next.js (JavaScript) and Tailwind CSS, based on the Stitch designs |
-| AI | Grok (xAI API), used only to score the interview at the end |
+| AI | Groq (Groq API), used only to score the interview at the end |
 | Hosting | Render.com, two services (API and web) from one repo |
 
 ---
 
 ## 1. Overview
 
-A candidate picks a **topic** from a dropdown and a **difficulty**. The app asks **6 questions** chosen from a **static question bank**, one at a time. At the end, **Grok evaluates all the answers** and the candidate sees a **report**.
+A candidate picks a **topic** from a dropdown and a **difficulty**. The app asks **6 questions** chosen from a **static question bank**, one at a time. At the end, **Groq evaluates all the answers** and the candidate sees a **report**.
 
 **Users:** students preparing for technical interviews.
 
@@ -43,7 +43,7 @@ Screens marked *added* are suggestions beyond the original list.
 | 1 | **Home** | `/` | What the product does, "Start practising" button, how it works in 3 steps |
 | 2 | **Dashboard** | `/dashboard` | Quick start, resume unfinished interview, last few sessions, average score, weak topics |
 | 3 | **Interview configuration** | `/interview/new` | Topic dropdown, difficulty, summary ("6 questions"), Start |
-| 4 | **AI loading state** | (state) | Animated progress with messages. Used while preparing questions and while Grok scores |
+| 4 | **AI loading state** | (state) | Animated progress with messages. Used while preparing questions and while Groq scores |
 | 5 | **Generated questions** | `/interview/[id]/questions` | The 6 selected questions, bookmark toggle on each, "Begin practice" |
 | 6 | **Answer practice** | `/interview/[id]` | One question at a time: four options, or for DSA a code editor with autocomplete and a language switch. "Question 2 of 6", progress bar, elapsed time, bookmark |
 | 7 | **Report** *added* | `/interview/[id]/report` | Score, Pass/Fail, strengths, improvements, topics to revise |
@@ -71,7 +71,7 @@ Screens marked *added* are suggestions beyond the original list.
 
 ### 3.2 Scoring
 - **Multiple choice:** marked by the server. No AI call and no API key needed. Score is the share of correct answers; strengths, improvements and revision topics come from the question tags and explanations.
-- **DSA:** Grok reviews the six solutions and returns JSON, validated by the server. **Code is not executed.**
+- **DSA:** Groq reviews the six solutions and returns JSON, validated by the server. **Code is not executed.**
 - Correct answers are never sent to the browser until all 6 questions are answered.
 
 ### 3.3 Rules
@@ -80,16 +80,16 @@ Screens marked *added* are suggestions beyond the original list.
 | R1 | Topic must be one of the bank topics. Difficulty is exactly `Easy`, `Medium` or `Hard`. |
 | R2 | An interview has **exactly 6 questions**, enforced by the server. |
 | R3 | The report always has `score` (integer 0–100), `verdict` (`Pass`/`Fail`), and three lists: `strengths`, `improvements`, `revise_topics`. |
-| R4 | The Grok API key lives only on the backend (environment variable). It never reaches the browser or the repository. |
+| R4 | The Groq API key lives only on the backend (environment variable). It never reaches the browser or the repository. |
 | R5 | User text is always rendered as text, never as HTML. |
 | R6 | The verdict is derived by the server from the score: `score >= 60` is Pass. |
 
 ### 3.4 Failure handling
 | Failure | Server behaviour | What the user sees |
 |---------|------------------|--------------------|
-| Grok report is not valid JSON | Validate with Pydantic. Retry once. Then `502 report_invalid`. The interview stays finished, so the report can be retried. | "We couldn't build your report. Try again." + Retry |
-| Grok busy (429/5xx/timeout) | Retry up to 2 times with backoff. Then `503 model_busy`. | "The scorer is busy. Please try again in a moment." + Retry |
-| Grok key missing or rejected | `503 model_unavailable`, logged, details never returned. | "Scoring is unavailable right now." |
+| Groq report is not valid JSON | Validate with Pydantic. Retry once. Then `502 report_invalid`. The interview stays finished, so the report can be retried. | "We couldn't build your report. Try again." + Retry |
+| Groq busy (429/5xx/timeout) | Retry up to 2 times with backoff. Then `503 model_busy`. | "The scorer is busy. Please try again in a moment." + Retry |
+| Groq key missing or rejected | `503 model_unavailable`, logged, details never returned. | "Scoring is unavailable right now." |
 | Unknown session (expired, or the database was wiped) | `404 session_not_found` | "This interview wasn't found. Start a new one." |
 | Invalid input | `422 validation_error` | Inline field error |
 | Answer after the interview ended | `409 interview_finished` | "This interview has already ended." |
@@ -107,7 +107,7 @@ FastAPI (Render web service)
    ├── routes ── interview_service ── QuestionProvider (StaticQuestionBank)
    │                    │
    │                    ├── SessionStore (SQLite)
-   │                    └── report_service ── GrokClient ── xAI API
+   │                    └── report_service ── GroqClient ── Groq API
    └── config (env vars)
 ```
 
@@ -143,13 +143,13 @@ Interview-AI-Coach/
 │   │   │   ├── question_bank.py   # QuestionProvider + StaticQuestionBank
 │   │   │   ├── interview_service.py
 │   │   │   ├── report_service.py  # prompt, parse, validate, retry
-│   │   │   └── grok_client.py     # xAI HTTP client, retry/backoff
+│   │   │   └── groq_client.py     # Groq HTTP client, retry/backoff
 │   │   ├── store/
 │   │   │   └── sqlite_store.py
 │   │   └── data/
 │   │       └── questions.json
 │   └── tests/
-│       ├── conftest.py            # fake Grok client, temp DB
+│       ├── conftest.py            # fake Groq client, temp DB
 │       ├── test_topics.py
 │       ├── test_interview_flow.py
 │       └── test_report.py
@@ -271,10 +271,10 @@ Errors: `404 session_not_found`.
 
 ## 8. Security
 
-- `XAI_API_KEY` is read from the environment only. `.env` is git-ignored. `.env.example` holds no real values. On Render it is set as a secret environment variable.
+- `GROQ_API_KEY` is read from the environment only. `.env` is git-ignored. `.env.example` holds no real values. On Render it is set as a secret environment variable.
 - The backend never returns raw upstream errors or the key.
 - CORS is restricted to `ALLOWED_ORIGINS`.
-- Candidate answers are placed in the user message of the Grok prompt, clearly delimited, never in the system instructions. The reply is schema-validated regardless of its content, and the score is clamped to 0–100.
+- Candidate answers are placed in the user message of the Groq prompt, clearly delimited, never in the system instructions. The reply is schema-validated regardless of its content, and the score is clamped to 0–100.
 - All SQL uses parameter binding.
 - The frontend renders text as React children, never `dangerouslySetInnerHTML`.
 
@@ -284,7 +284,7 @@ Errors: `404 session_not_found`.
 
 - **API service:** root `backend`, build `pip install -r requirements.txt`, start `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, health check `/health`.
 - **Web service:** root `frontend`, build `npm install && npm run build`, start `npm start`.
-- Env vars: backend `XAI_API_KEY`, `XAI_MODEL`, `ALLOWED_ORIGINS`, `DATABASE_PATH`; frontend `NEXT_PUBLIC_API_URL`.
+- Env vars: backend `GROQ_API_KEY`, `GROQ_MODEL`, `ALLOWED_ORIGINS`, `DATABASE_PATH`; frontend `NEXT_PUBLIC_API_URL`.
 - **SQLite caveat:** a Render service's filesystem is wiped on every deploy or restart unless a persistent disk is attached. Persistent disks need a paid plan. On the free plan, sessions are lost on redeploy, and the "session not found" message covers that. With a disk, set `DATABASE_PATH` to the disk mount path (for example `/var/data/app.db`).
 
 ---
@@ -294,10 +294,10 @@ Errors: `404 session_not_found`.
 | # | Milestone | Status |
 |---|-----------|--------|
 | 1 | Backend: SQLite, question bank, interview endpoints | Done |
-| 2 | Grok scoring and report endpoint | Done, not yet run against the real API |
+| 2 | Groq scoring and report endpoint | Done, not yet run against the real API |
 | 3 | Client id, sessions, bookmarks, stats, question browsing | Done |
 | 4 | Frontend screens from section 2, connected to the API | Done |
-| 5 | Run scoring with a real xAI key | Waiting for the key |
+| 5 | Run scoring with a real Groq key | Waiting for the key |
 | 6 | Deploy to Render and check end to end | Not started |
 
 ---
@@ -326,7 +326,7 @@ Errors: `404 session_not_found`.
 
 ## 12. Open Questions
 
-1. Which Grok model should be the default? The model name is configurable via `XAI_MODEL`.
+1. Which Groq model should be the default? The model name is configurable via `GROQ_MODEL`.
 2. Is a Pass threshold of 60 right, or should it vary by difficulty?
 3. Will you upgrade Render to a plan with a persistent disk? Without it, sessions, bookmarks and performance history are erased on every deploy.
 4. Is per-browser history (no login) enough, or do you want accounts?
