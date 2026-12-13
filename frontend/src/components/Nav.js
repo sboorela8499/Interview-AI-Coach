@@ -7,6 +7,7 @@ const LINKS = [
   ["/dashboard", "Dashboard"],
   ["/interview/new", "Practise"],
   ["/resume", "Resume"],
+  ["/negotiate", "Negotiate"],
   ["/sessions", "My sessions"],
   ["/bookmarks", "Bookmarks"],
   ["/performance", "Performance"],

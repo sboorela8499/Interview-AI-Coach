@@ -349,3 +349,29 @@ Errors: `404 session_not_found`.
 **Design:** the feature lives in `backend/app/resume/`, one responsibility per file. New file formats are added as new extractors, and the reviewer depends on a language model interface rather than on Groq.
 
 **Limits:** the score is an estimate and is not matched against a job description. The fabrication check is a heuristic.
+
+---
+
+## 14. Negotiation Coach
+
+**Screens:** `/negotiate` (setup), `/negotiate/{id}` (conversation, then feedback).
+
+**Scenarios:** a raise with your manager, or a new job offer with a recruiter. **Difficulty:** Easy, Medium, Hard.
+
+| API (under `/api/v1/negotiations`) | Does |
+|---|---|
+| `POST /` | Start: `scenario`, `role`, `currency`, `current_salary`, `target_salary`, `background`, `difficulty` |
+| `GET /{id}` | Current state |
+| `POST /{id}/messages` | Your reply; returns the AI's answer |
+| `POST /{id}/feedback` | Ends the practice and reviews it |
+| `POST /transcribe` | Audio (up to 5 MB) to text, using Groq `whisper-large-v3-turbo` |
+
+**Rules**
+- At most 8 replies.
+- The server picks a hidden budget ceiling from the difficulty (never above +60%). The AI may not exceed it or lower an offer; a reply that does is rejected and retried.
+- The ceiling is revealed only in the feedback.
+- Score = average of preparation, anchoring, justification, confidence and closing. Money won is computed by the server.
+- Audio is not stored. Transcripts are stored with the practice in SQLite (table `negotiations`), which is wiped on redeploy on the free plan.
+- The coach is told never to advise lying or inventing competing offers.
+
+**Design:** `backend/app/negotiation/`, one responsibility per file. Scenarios are data (`scenarios.py`); the model, transcriber and repository are injected.

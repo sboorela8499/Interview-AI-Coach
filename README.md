@@ -24,6 +24,12 @@ No sign-up needed. The site runs on Render's free plan, so:
 
 Upload a resume (PDF, DOCX or TXT, up to 2 MB) on the **Resume** page to get an ATS score out of 100 and a prioritised list of fixes. Suggestions reword what is already there; they don't ask you to add skills you don't have. The file isn't stored, and email addresses and phone numbers are removed before it is sent to Groq.
 
+### Negotiation coach
+
+On the **Negotiate** page, practise asking your manager for a raise, or negotiating a new job offer with a recruiter. Speak your reply, check the text, and send it; the AI answers in text and aloud. The other side has a hidden budget. At the end you get a score, how much of the available increase you won, better lines to use and tactics for next time.
+
+Voice needs microphone access; you can type instead.
+
 You can also review past sessions, bookmark questions and track your performance over time.
 
 AI can be wrong, including about which answer is correct. Code is reviewed by reading it, not by running it.

@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.routes import health, interviews, library, topics
 from app.core.config import get_settings
 from app.core.errors import register_handlers
+from app.negotiation import routes as negotiation
 from app.resume import routes as resume
 
 logging.basicConfig(level=logging.INFO)
@@ -26,3 +27,4 @@ app.include_router(topics.router, prefix="/api/v1")
 app.include_router(interviews.router, prefix="/api/v1")
 app.include_router(library.router, prefix="/api/v1")
 app.include_router(resume.router, prefix="/api/v1")
+app.include_router(negotiation.router, prefix="/api/v1")

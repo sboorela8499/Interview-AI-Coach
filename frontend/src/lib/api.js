@@ -66,6 +66,16 @@ export const api = {
     form.append("file", file);
     return request("/resume/review", { method: "POST", body: form });
   },
+  startNegotiation: (body) => request("/negotiations", { method: "POST", body }),
+  negotiation: (id) => request(`/negotiations/${encodeURIComponent(id)}`),
+  negotiationSay: (id, text) => request(`/negotiations/${encodeURIComponent(id)}/messages`, { method: "POST", body: { text } }),
+  negotiationFeedback: (id) => request(`/negotiations/${encodeURIComponent(id)}/feedback`, { method: "POST" }),
+  transcribe: (blob) => {
+    const form = new FormData();
+    const extension = blob.type.includes("mp4") ? "mp4" : blob.type.includes("ogg") ? "ogg" : "webm";
+    form.append("file", blob, `reply.${extension}`);
+    return request("/negotiations/transcribe", { method: "POST", body: form });
+  },
   questions: () => request("/questions"),
   bookmarks: () => request("/bookmarks"),
   addBookmark: (b) => request("/bookmarks", { method: "POST", body: b }),
