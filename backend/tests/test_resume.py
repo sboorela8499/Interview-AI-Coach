@@ -163,3 +163,10 @@ def test_contacts_are_redacted_before_leaving_the_server():
     text = redact_contacts(RESUME)
     assert "asha@" not in text and "98765" not in text
     assert "[EMAIL]" in text and "[PHONE]" in text and "2021 - 2024" in text
+
+
+def test_guard_drops_rewrites_that_change_nothing():
+    guard = FabricationGuard(RESUME)
+    line = "Reduced report time by 30% using SQL tuning."
+    assert guard.clean([fix(before=f"- {line}", after=line)]) == []
+    assert len(guard.clean([fix(before="2021 - 2024", after="2021 – 2024")])) == 1

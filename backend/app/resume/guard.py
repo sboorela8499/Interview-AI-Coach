@@ -57,6 +57,8 @@ class FabricationGuard:
             if self._new_skill(f"{fix.issue} {fix.fix}"):
                 continue
             before, after = fix.before, fix.after
+            if before and after and _flat(before).strip("•-* ") == _flat(after).strip("•-* "):
+                continue  # a rewrite that changes nothing points at a problem that isn't there
             if before and _flat(before).strip("•-* ") not in self._resume:
                 before = after = None  # not a real quote from the resume
             if after and self._invents_facts(after):
