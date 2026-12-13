@@ -37,7 +37,7 @@ export default function QuestionBank() {
           <ul className="flex flex-col gap-2">
             {rows.map((q) => (
               <li key={q.question} className="flex items-center gap-3 rounded-md border border-line bg-well px-4 py-2">
-                <p className="flex-1 whitespace-pre-line">{q.question}</p>
+                <p className="flex-1 whitespace-pre-wrap">{q.question}</p>
                 <DifficultyBadge level={q.difficulty} />
                 <BookmarkButton active={bookmarks.has(q.question)} onClick={() => bookmarks.toggle(q.topic, q.difficulty, q.question)} />
               </li>

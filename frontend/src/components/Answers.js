@@ -15,7 +15,7 @@ export function Options({ name, options, value, onChange, correct, disabled }) {
           <label key={i} className={`flex items-center gap-3 rounded-md border px-4 py-3 ${style} ${onChange && !disabled ? "cursor-pointer hover:border-primary/60" : ""} has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary`}>
             <input type="radio" name={name} className="sr-only" checked={chosen} disabled={disabled || !onChange} onChange={() => onChange?.(i)} />
             <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-mono text-xs ${chosen ? "bg-primary text-onprimary" : "bg-raised text-muted"}`}>{LETTERS[i]}</span>
-            <span className="flex-1 break-words">{text}</span>
+            <span className="flex-1 whitespace-pre-wrap break-words">{text}</span>
             {review && i === correct && <span className="flex items-center gap-1 text-xs text-success-ink"><Icon name="check_circle" />Correct answer</span>}
             {review && chosen && i !== correct && <span className="flex items-center gap-1 text-xs text-danger-ink"><Icon name="cancel" />Your answer</span>}
           </label>

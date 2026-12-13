@@ -39,7 +39,7 @@ export default function SessionReview() {
         {s.answered.map((qa, i) => (
           <div key={qa.question.text} className="card flex items-start gap-2 !p-4">
             <details className="min-w-0 flex-1">
-              <summary className="cursor-pointer whitespace-pre-line">
+              <summary className="cursor-pointer whitespace-pre-wrap">
                 {i + 1}. {qa.question.text}
                 {qa.correct_choice !== null && (
                   <span className={`chip ml-2 ${qa.choice === qa.correct_choice ? "bg-success-soft text-success-ink" : "bg-danger-soft text-danger-ink"}`}>

@@ -46,7 +46,7 @@ export default function Bookmarks() {
           <ul className="flex flex-col gap-2">
             {data.filter((b) => b.topic === t).map((b) => (
               <li key={b.id} className="flex items-center gap-3 rounded-md border border-line bg-well px-4 py-2">
-                <p className="flex-1 whitespace-pre-line">{b.question}</p>
+                <p className="flex-1 whitespace-pre-wrap">{b.question}</p>
                 <DifficultyBadge level={b.difficulty} />
                 <BookmarkButton active onClick={() => remove(b)} />
               </li>

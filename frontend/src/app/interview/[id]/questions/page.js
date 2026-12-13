@@ -26,7 +26,7 @@ export default function Questions() {
             {s.questions.map((q, i) => (
               <li key={q.text} className="card flex items-start gap-3 !p-4">
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-soft font-mono text-xs text-primary-ink">{i + 1}</span>
-                <p className="flex-1 whitespace-pre-line break-words pt-0.5">{q.text}</p>
+                <p className="flex-1 whitespace-pre-wrap break-words pt-0.5">{q.text}</p>
                 <BookmarkButton active={bookmarks.has(q.text)} onClick={() => bookmarks.toggle(s.topic, s.difficulty, q.text)} />
               </li>
             ))}

@@ -53,3 +53,21 @@ def test_busy_model(client, groq):
     groq.question_replies = [model_busy()]
     r = start(client)
     assert r.status_code == 503 and r.json()["error"]["code"] == "model_busy"
+
+
+def test_code_fences_are_removed_and_indentation_kept(client, groq):
+    data = json.loads(mcq_json())
+    data["questions"][0]["question"] = "What prints?\n```python\nif True:\n    print(1)\n```"
+    data["questions"][0]["wrong_answers"][0] = "`None`"
+    groq.question_replies = [json.dumps(data)]
+    question = start(client).json()["questions"][0]
+    assert question["text"] == "What prints?\nif True:\n    print(1)"
+    assert "None" in question["options"]
+
+
+def test_question_listing_its_own_options_is_rejected(client, groq):
+    data = json.loads(mcq_json())
+    data["questions"][0]["question"] = "Which is true?\n\nA) one\nB) two"
+    groq.question_replies = [json.dumps(data), mcq_json()]
+    assert start(client).status_code == 201
+    assert len(groq.question_prompts) == 2

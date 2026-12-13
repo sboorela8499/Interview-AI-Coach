@@ -117,7 +117,7 @@ export default function Practice() {
         <form onSubmit={(e) => { e.preventDefault(); send(); }} className={isCode ? "grid gap-4 lg:grid-cols-5" : "flex flex-col gap-4"}>
           <section className={`card ${isCode ? "lg:col-span-2" : ""}`}>
             <div className="flex items-start gap-2">
-              <p className="flex-1 whitespace-pre-line break-words text-base">{question.text}</p>
+              <p className="flex-1 whitespace-pre-wrap break-words text-base">{question.text}</p>
               <BookmarkButton active={bookmarks.has(question.text)} onClick={() => bookmarks.toggle(s.topic, s.difficulty, question.text)} />
             </div>
           </section>

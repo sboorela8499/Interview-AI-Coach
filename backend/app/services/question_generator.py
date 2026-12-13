@@ -20,12 +20,38 @@ Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max
 Identifier = Annotated[str, StringConstraints(pattern=r"^[A-Za-z_][A-Za-z0-9_]{0,59}$")]
 
 
+_FENCE = re.compile(r"^[ \t]*```[\w+-]*[ \t]*(\n|$)", re.MULTILINE)
+# "A) ..." and "B) ..." lines inside a question would not match the shuffled options.
+_LISTED_OPTIONS = re.compile(r"^\s*A[).]\s.*?^\s*B[).]\s", re.MULTILINE | re.DOTALL)
+
+
+def _strip_fences(value):
+    return _FENCE.sub("", value).replace("`", "") if isinstance(value, str) else value
+
+
 class _Mcq(BaseModel):
     question: Text
     correct_answer: Text
     wrong_answers: list[Text] = Field(min_length=3, max_length=3)
     concept: Text
     explanation: Text
+
+    @field_validator("question", "correct_answer", "explanation", mode="before")
+    @classmethod
+    def _plain(cls, v):
+        return _strip_fences(v)
+
+    @field_validator("wrong_answers", mode="before")
+    @classmethod
+    def _plain_list(cls, v):
+        return [_strip_fences(x) for x in v] if isinstance(v, list) else v
+
+    @field_validator("question")
+    @classmethod
+    def _no_listed_options(cls, v: str) -> str:
+        if _LISTED_OPTIONS.search(v):
+            raise ValueError("question must not list the options")
+        return v
 
     @model_validator(mode="after")
     def _distinct(self):
@@ -52,14 +78,16 @@ class _Coding(BaseModel):
 _COMMON = """You write technical interview questions.
 Return ONE JSON object and nothing else: {"questions": [ ... ]}.
 Every question must be different from the others and test a different concept.
-Plain text only: no markdown, no backticks."""
+Plain text only: no markdown, no backticks, no code fences.
+When a question includes code, put it on its own lines with real indentation."""
 
 MCQ_PROMPT = _COMMON + """
 Each item is a multiple choice question with exactly these keys:
 {"question": <string>, "correct_answer": <string>, "wrong_answers": [<3 strings>],
  "concept": <short concept name>, "explanation": <one sentence on why the answer is correct>}
 Exactly one option may be correct, and it must be unambiguously correct.
-Wrong answers must be plausible and about as long as the correct one."""
+Wrong answers must be plausible and about as long as the correct one.
+Never list or label the options inside "question"; they are shown separately and shuffled."""
 
 CODING_PROMPT = _COMMON + """
 Each item is a coding problem with exactly these keys:
