@@ -1,0 +1,192 @@
+{
+"Python": {
+"Easy": [
+["What is the main difference between a list and a tuple?", ["Lists are mutable, tuples are immutable", "Tuples are mutable, lists are immutable", "Lists can hold only one data type", "Tuples cannot be indexed"], "Lists and tuples", "A list can be changed after creation; a tuple cannot."],
+["What does len('hello') return?", ["5", "4", "6", "It raises a TypeError"], "Built-in functions", "len counts the five characters in the string."],
+["What does the `is` operator compare?", ["Whether two names refer to the same object", "Whether two values are equal", "Whether two objects have the same type", "Whether one object contains another"], "Identity and equality", "`is` checks identity, while == checks equality."],
+["Which of these is a mutable built-in type?", ["dict", "str", "tuple", "int"], "Mutability", "Dictionaries can be changed in place; the others cannot."],
+["Which statement is used to catch exceptions?", ["try / except", "try / catch", "do / rescue", "catch / finally"], "Exception handling", "Python uses try and except blocks."],
+["What does d.get('x') return if 'x' is not a key of dict d?", ["None", "It raises a KeyError", "0", "An empty string"], "Dictionaries", "get returns None, or a supplied default, for a missing key."],
+["What is the result of a = [1]; a.append([2, 3]); len(a)?", ["2", "3", "1", "4"], "List methods", "append adds the whole list as a single element."],
+["What does this print: def f(x=2): return x * x; print(f())", ["4", "2", "0", "It raises a TypeError"], "Default arguments", "x takes its default of 2, so the result is 4."],
+["When is the block under `if __name__ == '__main__':` executed?", ["When the file is run directly", "Whenever the file is imported", "Only inside a class", "Never, it is a comment"], "Modules", "__name__ is '__main__' only for the script being run."],
+["What does [x * 2 for x in range(3)] produce?", ["[0, 2, 4]", "[2, 4, 6]", "[0, 1, 2]", "[0, 2, 4, 6]"], "List comprehensions", "range(3) yields 0, 1 and 2."]
+],
+"Medium": [
+["What is a decorator?", ["A callable that takes a function and returns a new or modified one", "A comment that documents a function", "A class that can only hold data", "A way to declare variable types"], "Decorators", "Decorators wrap functions to extend behaviour."],
+["What is an advantage of a generator over a list?", ["It produces values lazily and uses less memory", "It can be indexed faster", "It can be iterated many times", "It stores all values in advance"], "Generators", "Generators compute one value at a time and are exhausted after one pass."],
+["Inside a function, what type is `kwargs` in def f(**kwargs)?", ["dict", "tuple", "list", "set"], "Function arguments", "**kwargs collects keyword arguments into a dictionary."],
+["After b = copy.copy(a), where a = [[1]], what does b[0].append(2) do to a?", ["a becomes [[1, 2]]", "a stays [[1]]", "It raises an error", "a becomes [[1], 2]"], "Shallow and deep copy", "A shallow copy shares the nested list."],
+["What is CPython's primary memory management mechanism?", ["Reference counting, plus a cycle collector", "Manual allocation and freeing", "Mark-and-sweep only", "Stack allocation for all objects"], "Memory management", "Objects are freed when their reference count reaches zero."],
+["Which methods must a context manager implement?", ["__enter__ and __exit__", "__open__ and __close__", "__start__ and __stop__", "__init__ and __del__"], "Context managers", "The with statement calls __enter__ and __exit__."],
+["What is the first argument of a @classmethod?", ["The class", "The instance", "Nothing is passed automatically", "The parent class only"], "Class and static methods", "A classmethod receives the class, usually named cls."],
+["Given def f(x, items=[]): items.append(x); return items, what does the second call f(2) return after f(1)?", ["[1, 2]", "[2]", "[1]", "It raises an error"], "Mutable default arguments", "The default list is created once and shared across calls."],
+["Which statement about frozenset is true?", ["It is hashable and can be a dictionary key", "It keeps insertion order", "It allows duplicate elements", "Elements can be added after creation"], "Sets", "A frozenset is an immutable, hashable set."],
+["What is the role of __new__ compared with __init__?", ["__new__ creates the instance, __init__ initialises it", "__init__ creates the instance, __new__ initialises it", "They are aliases", "__new__ is called when an object is deleted"], "Object construction", "__new__ returns the object that __init__ then sets up."]
+],
+"Hard": [
+["What does the GIL mean for CPU-bound threads in standard CPython?", ["Only one thread executes Python bytecode at a time", "Threads always run fully in parallel", "Threads cannot be created", "Processes are also limited to one core in total"], "Global Interpreter Lock", "Use multiprocessing or native extensions for CPU parallelism."],
+["Which algorithm determines Python's method resolution order?", ["C3 linearisation", "Depth-first, left to right only", "Breadth-first search", "Alphabetical order of base classes"], "Method resolution order", "C3 keeps a consistent order that respects each class's bases."],
+["When does an asyncio coroutine give up control to the event loop?", ["At an await on something that is not ready", "After every line", "On a fixed time slice", "Only when it returns"], "asyncio", "asyncio is cooperative; blocking calls stall the loop."],
+["What is a metaclass?", ["The class of a class, which controls class creation", "A class with no methods", "A parent class of all instances", "A module-level singleton"], "Metaclasses", "type is the default metaclass."],
+["Which methods make an object a data descriptor?", ["__get__ together with __set__ or __delete__", "__get__ only", "__getattr__ and __setattr__", "__call__ and __init__"], "Descriptors", "Data descriptors take priority over the instance dictionary."],
+["How does CPython free objects that reference each other in a cycle?", ["With a generational cyclic garbage collector", "Reference counting frees them immediately", "They are never freed", "The programmer must delete them by hand"], "Garbage collection", "Reference counts never reach zero in a cycle, so the gc module handles it."],
+["When is __getattr__ called?", ["Only when normal attribute lookup fails", "On every attribute access", "Only for methods", "When an attribute is assigned"], "Attribute access", "__getattribute__ runs on every access; __getattr__ is the fallback."],
+["Which tool is the right first step for finding where a Python program spends its time?", ["A profiler such as cProfile", "Rewriting it in C", "Adding more threads", "Increasing the recursion limit"], "Profiling", "Measure before optimising."],
+["What is required of arguments to a function decorated with functools.lru_cache?", ["They must be hashable", "They must be integers", "They must be passed by keyword", "They must be immutable strings"], "Caching", "Arguments form the cache key."],
+["What is the main effect of defining __slots__?", ["Instances use less memory and lose the per-instance __dict__", "The class becomes abstract", "Attributes become read-only", "Methods run in parallel"], "Slots", "Slots fix the set of instance attributes."]
+]
+},
+"SQL": {
+"Easy": [
+["What is the difference between WHERE and HAVING?", ["WHERE filters rows before grouping, HAVING filters groups", "HAVING filters rows before grouping, WHERE filters groups", "They are identical", "WHERE works only with numbers"], "Filtering", "HAVING is applied after GROUP BY."],
+["Which statement about a primary key is true?", ["It uniquely identifies a row and cannot be NULL", "It may contain duplicates", "A table can have many primary keys", "It must reference another table"], "Keys", "A foreign key is what references another table."],
+["What does a LEFT JOIN return?", ["All left rows, with NULLs where the right has no match", "Only rows that match in both tables", "All right rows only", "Every combination of rows"], "Joins", "Unmatched left rows are kept."],
+["Which clause is used to aggregate rows that share a value?", ["GROUP BY", "ORDER BY", "DISTINCT ON", "UNION"], "Grouping", "GROUP BY works with aggregates such as COUNT and SUM."],
+["Which command removes all rows but keeps the table structure, without a WHERE clause?", ["TRUNCATE", "DROP", "ALTER", "REVOKE"], "DELETE, TRUNCATE and DROP", "DROP removes the table itself."],
+["How does UNION differ from UNION ALL?", ["UNION removes duplicate rows", "UNION ALL removes duplicate rows", "UNION keeps order", "UNION ALL needs a join key"], "Set operators", "UNION ALL is faster because it keeps everything."],
+["Which query finds email values that appear more than once?", ["SELECT email FROM t GROUP BY email HAVING COUNT(*) > 1", "SELECT email FROM t WHERE COUNT(*) > 1", "SELECT DISTINCT email FROM t", "SELECT email FROM t ORDER BY email"], "Finding duplicates", "Group, then filter the groups with HAVING."],
+["How do you test whether a column is NULL?", ["column IS NULL", "column = NULL", "column == NULL", "column EQUALS NULL"], "NULL handling", "NULL = NULL is unknown, not true."],
+["How does CHAR(10) differ from VARCHAR(10)?", ["CHAR is fixed length, VARCHAR is variable length", "CHAR stores numbers only", "VARCHAR is fixed length", "CHAR cannot be indexed"], "Data types", "CHAR pads shorter values."],
+["What is the default direction of ORDER BY?", ["Ascending", "Descending", "Insertion order", "Random"], "Sorting", "Use DESC to reverse it."]
+],
+"Medium": [
+["What is the main trade-off of adding an index?", ["Faster reads, but slower writes and more storage", "Faster writes, but slower reads", "Less storage, but weaker constraints", "There is no cost"], "Indexing", "Every write must also update the index."],
+["Which normal form removes transitive dependencies on the key?", ["Third normal form", "First normal form", "Second normal form", "No normal form does"], "Normalisation", "3NF: non-key columns depend only on the key."],
+["For values 100, 100, 90 ordered descending, what does DENSE_RANK() return?", ["1, 1, 2", "1, 1, 3", "1, 2, 3", "1, 2, 2"], "Window ranking", "RANK would skip to 3; DENSE_RANK does not."],
+["Which query returns the second highest distinct salary?", ["SELECT MAX(salary) FROM e WHERE salary < (SELECT MAX(salary) FROM e)", "SELECT MIN(salary) FROM e", "SELECT salary FROM e LIMIT 2", "SELECT MAX(salary) - 1 FROM e"], "Subqueries", "It takes the maximum of everything below the maximum."],
+["What makes a subquery correlated?", ["It refers to columns of the outer query", "It returns one row", "It appears in the FROM clause", "It uses an aggregate"], "Correlated subqueries", "It is logically evaluated for each outer row."],
+["What is a CTE?", ["A named temporary result defined with WITH for one statement", "A permanent table", "An index type", "A stored trigger"], "Common table expressions", "CTEs improve readability and allow recursion."],
+["What does the A in ACID stand for?", ["Atomicity", "Availability", "Accuracy", "Aggregation"], "ACID", "A transaction happens completely or not at all."],
+["How many clustered indexes can a table have?", ["One", "Unlimited", "Two", "One per column"], "Clustered indexes", "The clustered index defines how rows are physically ordered."],
+["How does a materialised view differ from a normal view?", ["It stores the query result and needs refreshing", "It cannot be queried", "It is always up to date", "It can only select from one table"], "Views", "A normal view runs its query each time."],
+["Which function is most useful for deleting duplicates while keeping one row?", ["ROW_NUMBER() partitioned by the duplicate columns", "COUNT(*) without grouping", "COALESCE()", "CONCAT()"], "Removing duplicates", "Delete rows whose row number is greater than 1."]
+],
+"Hard": [
+["Which isolation level prevents dirty reads, non-repeatable reads and phantoms?", ["Serializable", "Read uncommitted", "Read committed", "Repeatable read, in the SQL standard"], "Isolation levels", "Only Serializable rules out all three in the standard."],
+["In an execution plan, what often signals a missing index?", ["A full scan of a large table for a selective filter", "An index seek", "A query returning few columns", "Use of a primary key lookup"], "Query optimisation", "Selective predicates should usually use an index."],
+["Which practice best helps to avoid deadlocks?", ["Acquire locks in a consistent order across transactions", "Keep transactions open longer", "Always lock the whole database", "Remove all indexes"], "Deadlocks", "A consistent order prevents circular waits."],
+["For a B-tree index on name, which filter usually cannot use it?", ["name LIKE '%son'", "name = 'Anderson'", "name LIKE 'And%'", "name BETWEEN 'A' AND 'C'"], "B-tree indexes", "A leading wildcard has no prefix to search."],
+["How do window functions differ from GROUP BY?", ["They compute across rows without collapsing them", "They can only count rows", "They remove duplicates", "They cannot be ordered"], "Window functions", "Every input row remains in the output."],
+["When is denormalisation reasonable?", ["When read performance matters and the redundancy can be kept consistent", "Whenever a table has a foreign key", "To save storage", "To guarantee integrity"], "Denormalisation", "It trades write complexity for faster reads."],
+["How does optimistic locking detect conflicts?", ["By checking a version value at update time", "By locking rows when they are read", "By blocking all readers", "By retrying the whole database"], "Concurrency control", "The update fails if the version changed."],
+["How is a many-to-many relationship usually modelled?", ["With a junction table holding two foreign keys", "With a comma-separated column", "With duplicate primary keys", "With one foreign key on either side"], "Schema design", "Each row of the junction table links one pair."],
+["What is a covering index?", ["An index containing every column the query needs", "An index on every table", "A unique index on the primary key", "An index that hides columns"], "Covering indexes", "The table itself does not need to be read."],
+["Why is keyset pagination faster than a large OFFSET?", ["It seeks past the last seen key without scanning skipped rows", "It caches every page", "It needs no index", "It returns unordered rows"], "Pagination", "OFFSET must read and discard rows."]
+]
+},
+"Java": {
+"Easy": [
+["Which component actually executes Java bytecode?", ["JVM", "JDK compiler", "JAR tool", "Javadoc"], "Java platform", "The JVM runs bytecode; the JDK adds development tools."],
+["Which of these is a primitive type?", ["int", "Integer", "String", "ArrayList"], "Primitive types", "The others are reference types."],
+["What does == compare for two object references?", ["Whether they point to the same object", "Whether their contents are equal", "Whether they have the same class", "Their hash codes only"], "Equality", "equals is meant for logical equality."],
+["Which statement is true of a Java class?", ["It can implement several interfaces but extend only one class", "It can extend several classes", "It can implement only one interface", "Abstract classes can be instantiated"], "Interfaces and abstract classes", "Java has single class inheritance."],
+["What does `static` mean on a method?", ["It belongs to the class, not to an instance", "It cannot return a value", "It cannot be called", "It is private"], "Static members", "Static methods are called on the class."],
+["What is method overloading?", ["Same name with different parameter lists", "A subclass replacing a parent method", "Two classes with the same name", "A method calling itself"], "Overloading and overriding", "Overriding is the subclass replacement."],
+["Which of these is not one of the four pillars of OOP?", ["Compilation", "Encapsulation", "Inheritance", "Polymorphism"], "OOP principles", "The fourth pillar is abstraction."],
+["Which class is mutable and not synchronised?", ["StringBuilder", "String", "StringBuffer", "Integer"], "Strings", "StringBuffer is the synchronised variant."],
+["What does `final` on a method do?", ["Prevents subclasses from overriding it", "Makes it run once", "Makes it static", "Makes its parameters optional"], "final", "On a class, final prevents subclassing."],
+["Which is a checked exception?", ["IOException", "NullPointerException", "ArithmeticException", "IllegalArgumentException"], "Exceptions", "Checked exceptions must be caught or declared."]
+],
+"Medium": [
+["How does HashMap locate an entry?", ["It uses the key's hash to pick a bucket, then equals", "It searches entries in insertion order", "It keeps keys sorted", "It compares values only"], "HashMap", "Collisions share a bucket."],
+["Which operation is typically O(1) on ArrayList but O(n) on LinkedList?", ["Access by index", "Removing the first element", "Adding at the head", "Checking whether it is empty"], "Collections", "ArrayList is backed by an array."],
+["If a.equals(b) is true, what must hold?", ["a.hashCode() == b.hashCode()", "a == b", "a and b are the same class instance", "Nothing about hash codes"], "equals and hashCode", "Equal objects must have equal hash codes."],
+["When is an object eligible for garbage collection?", ["When it is no longer reachable", "When set() is called", "At the end of every method", "After exactly one minute"], "Garbage collection", "Reachability from GC roots decides."],
+["What happens to generic type parameters at runtime?", ["They are mostly erased", "They are fully kept", "They become primitives", "They cause a new class per type"], "Generics", "This is type erasure."],
+["Which interface defines a class's natural ordering?", ["Comparable", "Comparator", "Iterable", "Cloneable"], "Ordering", "Comparator defines external orderings."],
+["What does a synchronized instance method lock on?", ["The object it is called on", "The whole JVM", "Each local variable", "Nothing"], "Synchronisation", "Static synchronized methods lock the Class object."],
+["What is a functional interface?", ["An interface with a single abstract method", "An interface with no methods", "A class with only static methods", "An interface that cannot be implemented"], "Lambdas", "Lambdas implement functional interfaces."],
+["When do intermediate Stream operations such as map run?", ["Only when a terminal operation is invoked", "Immediately when declared", "When the class loads", "Never"], "Streams", "Streams are lazy."],
+["What does try-with-resources guarantee?", ["AutoCloseable resources are closed automatically", "No exception can be thrown", "The block is retried on failure", "Resources are cached"], "Resource handling", "Closing happens even if an exception is thrown."]
+],
+"Hard": [
+["What does `volatile` guarantee?", ["Visibility of writes across threads, but not atomicity of compound actions", "Atomic increments", "Mutual exclusion", "That the value is never cached by the CPU under any model"], "Java Memory Model", "count++ is still unsafe on a volatile field."],
+["How does ConcurrentHashMap differ from Hashtable?", ["It locks at a much finer granularity, allowing concurrency", "It locks the whole map for every read", "It is not thread safe", "It allows null keys"], "Concurrent collections", "Hashtable synchronises every method on one lock."],
+["Which collector is designed mainly for very low pause times?", ["ZGC", "Serial", "Parallel", "Epsilon"], "Garbage collectors", "Parallel favours throughput; ZGC favours latency."],
+["Which condition is necessary for a deadlock?", ["A circular wait between threads holding locks", "A single thread using one lock", "Only immutable data", "No blocking at all"], "Deadlock", "Consistent lock ordering breaks the cycle."],
+["For CPU-bound tasks, what is a sensible thread pool size?", ["About the number of CPU cores", "One thread per task", "Always 1000", "Exactly one"], "Thread pools", "More threads mostly add context switching."],
+["What is the parent delegation model in class loading?", ["A loader asks its parent before loading a class itself", "A child always loads first", "Each thread has its own JDK", "Classes are loaded in alphabetical order"], "Class loading", "This protects core classes from being replaced."],
+["Which can cause a memory leak in Java?", ["Objects kept in a static collection and never removed", "Local variables going out of scope", "Using primitives", "Calling a short method"], "Memory leaks", "Reachable objects cannot be collected."],
+["What can CompletableFuture do that a plain Future cannot?", ["Chain and combine asynchronous steps without blocking", "Return a value", "Be cancelled", "Run on a thread"], "Asynchronous programming", "Methods such as thenApply compose work."],
+["What do sealed classes do?", ["Restrict which classes may extend them", "Prevent instantiation in all cases", "Encrypt fields", "Make all methods static"], "Modern Java", "They work well with pattern matching."],
+["What does the JIT compiler do?", ["Compiles frequently run bytecode to native code at runtime", "Compiles source to bytecode before running", "Checks syntax only", "Collects garbage"], "JIT compilation", "Hot spots are optimised using runtime profiles."]
+]
+},
+"DSA": {
+"Easy": [
+["Two Sum: return the indices of the two numbers that add up to target.\nExample: nums = [2,7,11,15], target = 9 -> [0,1]", "twoSum", "nums, target", "int[] twoSum(int[] nums, int target)"],
+["Reverse String: reverse the array of characters in place.\nExample: ['h','i'] -> ['i','h']", "reverseString", "s", "void reverseString(char[] s)"],
+["Valid Palindrome: ignoring case and non-alphanumeric characters, is s a palindrome?\nExample: 'A man, a plan, a canal: Panama' -> true", "isPalindrome", "s", "boolean isPalindrome(String s)"],
+["Maximum Element: return the largest value in a non-empty array.\nExample: [3,9,2] -> 9", "findMax", "nums", "int findMax(int[] nums)"],
+["Valid Parentheses: is every bracket in s closed in the correct order?\nExample: '([]{})' -> true, '(]' -> false", "isValid", "s", "boolean isValid(String s)"],
+["Binary Search: return the index of target in a sorted array, or -1.\nExample: nums = [1,3,5,7], target = 5 -> 2", "search", "nums, target", "int search(int[] nums, int target)"],
+["Fizz Buzz: return the strings for 1..n, using Fizz for multiples of 3, Buzz for 5 and FizzBuzz for both.\nExample: n = 5 -> ['1','2','Fizz','4','Buzz']", "fizzBuzz", "n", "List<String> fizzBuzz(int n)"],
+["Contains Duplicate: does any value appear at least twice?\nExample: [1,2,3,1] -> true", "containsDuplicate", "nums", "boolean containsDuplicate(int[] nums)"],
+["Valid Anagram: is t an anagram of s?\nExample: s = 'listen', t = 'silent' -> true", "isAnagram", "s, t", "boolean isAnagram(String s, String t)"],
+["Best Time to Buy and Sell Stock: return the maximum profit from one buy and one later sell.\nExample: [7,1,5,3,6,4] -> 5", "maxProfit", "prices", "int maxProfit(int[] prices)"]
+],
+"Medium": [
+["Longest Substring Without Repeating Characters: return its length.\nExample: 'abcabcbb' -> 3", "lengthOfLongestSubstring", "s", "int lengthOfLongestSubstring(String s)"],
+["Maximum Subarray: return the largest sum of a contiguous subarray.\nExample: [-2,1,-3,4,-1,2,1,-5,4] -> 6", "maxSubArray", "nums", "int maxSubArray(int[] nums)"],
+["Product of Array Except Self: without using division.\nExample: [1,2,3,4] -> [24,12,8,6]", "productExceptSelf", "nums", "int[] productExceptSelf(int[] nums)"],
+["Merge Intervals: merge all overlapping intervals.\nExample: [[1,3],[2,6],[8,10]] -> [[1,6],[8,10]]", "merge", "intervals", "int[][] merge(int[][] intervals)"],
+["3Sum: return all unique triplets that sum to zero.\nExample: [-1,0,1,2,-1,-4] -> [[-1,-1,2],[-1,0,1]]", "threeSum", "nums", "List<List<Integer>> threeSum(int[] nums)"],
+["Group Anagrams: group the words that are anagrams of each other.\nExample: ['eat','tea','tan','nat'] -> [['eat','tea'],['tan','nat']]", "groupAnagrams", "strs", "List<List<String>> groupAnagrams(String[] strs)"],
+["Top K Frequent Elements: return the k most frequent values.\nExample: nums = [1,1,1,2,2,3], k = 2 -> [1,2]", "topKFrequent", "nums, k", "int[] topKFrequent(int[] nums, int k)"],
+["Number of Islands: count the groups of adjacent '1' cells in a grid.\nExample: [['1','1','0'],['0','0','1']] -> 2", "numIslands", "grid", "int numIslands(char[][] grid)"],
+["Coin Change: return the fewest coins that make amount, or -1.\nExample: coins = [1,2,5], amount = 11 -> 3", "coinChange", "coins, amount", "int coinChange(int[] coins, int amount)"],
+["Search in Rotated Sorted Array: return the index of target, or -1, in O(log n).\nExample: nums = [4,5,6,7,0,1,2], target = 0 -> 4", "search", "nums, target", "int search(int[] nums, int target)"]
+],
+"Hard": [
+["Trapping Rain Water: how much water is held between the bars?\nExample: [0,1,0,2,1,0,1,3,2,1,2,1] -> 6", "trap", "height", "int trap(int[] height)"],
+["Median of Two Sorted Arrays: in O(log(m+n)).\nExample: [1,3], [2] -> 2.0", "findMedianSortedArrays", "nums1, nums2", "double findMedianSortedArrays(int[] nums1, int[] nums2)"],
+["Minimum Window Substring: smallest substring of s containing every character of t.\nExample: s = 'ADOBECODEBANC', t = 'ABC' -> 'BANC'", "minWindow", "s, t", "String minWindow(String s, String t)"],
+["Longest Increasing Subsequence: return its length in O(n log n).\nExample: [10,9,2,5,3,7,101,18] -> 4", "lengthOfLIS", "nums", "int lengthOfLIS(int[] nums)"],
+["Merge K Sorted Lists: merge k sorted arrays into one sorted array.\nExample: [[1,4,5],[1,3,4],[2,6]] -> [1,1,2,3,4,4,5,6]", "mergeKSorted", "lists", "int[] mergeKSorted(int[][] lists)"],
+["Word Ladder: length of the shortest one-letter-change sequence from begin to end using the word list, or 0.\nExample: 'hit' -> 'cog' with ['hot','dot','dog','lot','log','cog'] -> 5", "ladderLength", "beginWord, endWord, wordList", "int ladderLength(String beginWord, String endWord, List<String> wordList)"],
+["Edit Distance: fewest insertions, deletions or replacements to turn word1 into word2.\nExample: 'horse', 'ros' -> 3", "minDistance", "word1, word2", "int minDistance(String word1, String word2)"],
+["N-Queens: return the number of ways to place n non-attacking queens.\nExample: n = 4 -> 2", "totalNQueens", "n", "int totalNQueens(int n)"],
+["Sliding Window Maximum: return the maximum of each window of size k.\nExample: nums = [1,3,-1,-3,5,3], k = 3 -> [3,3,5,5]", "maxSlidingWindow", "nums, k", "int[] maxSlidingWindow(int[] nums, int k)"],
+["Course Schedule: can all courses be finished given prerequisite pairs?\nExample: n = 2, prerequisites = [[1,0],[0,1]] -> false", "canFinish", "numCourses, prerequisites", "boolean canFinish(int numCourses, int[][] prerequisites)"]
+]
+},
+"System Design": {
+"Easy": [
+["In the client-server model, what does a server do?", ["Responds to requests from clients", "Only renders the user interface", "Always starts the conversation", "Stores nothing"], "Client-server model", "Clients initiate; servers respond."],
+["What is the main job of a load balancer?", ["Distribute requests across multiple servers", "Encrypt the database", "Compile the application", "Store user sessions permanently"], "Load balancing", "It improves availability and capacity."],
+["What is horizontal scaling?", ["Adding more machines", "Adding more CPU to one machine", "Adding more columns to a table", "Reducing traffic"], "Scaling", "Vertical scaling enlarges one machine."],
+["Why use a cache?", ["To serve frequently read data faster", "To guarantee durability", "To replace backups", "To enforce foreign keys"], "Caching", "Caches trade freshness and memory for speed."],
+["Which is a common strength of many NoSQL databases?", ["Flexible schemas and easy horizontal scaling", "Richer joins than SQL databases", "Mandatory fixed schemas", "No need for data modelling"], "Databases", "The right choice depends on access patterns."],
+["Which HTTP method is conventionally used to read a resource in REST?", ["GET", "POST", "PATCH", "DELETE"], "REST APIs", "GET is safe and idempotent."],
+["What is latency?", ["The time one request takes", "The number of requests handled per second", "The size of the database", "The number of servers"], "Latency and throughput", "Throughput is the rate of work."],
+["What does a CDN do?", ["Serves content from locations near users", "Writes application code", "Replaces the primary database", "Manages user passwords"], "CDN", "Shorter distance means lower latency."],
+["Why does a database index speed up reads?", ["It avoids scanning every row", "It compresses the table", "It removes duplicates", "It caches the whole database on the client"], "Indexes", "It is a sorted or hashed lookup structure."],
+["What characterises asynchronous communication?", ["The sender does not wait for the work to finish", "The sender blocks until a reply", "Only one message can ever be sent", "It requires a shared clock"], "Communication styles", "Queues are a common way to do it."]
+],
+"Medium": [
+["In a URL shortener, what matters most for redirects?", ["Fast key lookup, usually helped by caching", "Complex joins", "Strict long transactions", "Video transcoding"], "URL shortener", "Redirects are read heavy."],
+["During a network partition, the CAP theorem says a system must choose between what?", ["Consistency and availability", "Latency and storage", "Caching and sharding", "Security and speed"], "CAP theorem", "Partition tolerance is assumed."],
+["Which entry does an LRU cache evict first?", ["The least recently used", "The most recently used", "The largest", "A random one"], "Cache eviction", "Recency predicts reuse."],
+["What is a drawback of database sharding?", ["Queries across shards become harder", "It cannot increase write capacity", "It removes the need for keys", "It prevents replication"], "Sharding", "Cross-shard joins and transactions are costly."],
+["How does a message queue improve reliability?", ["It buffers work so consumers can process and retry later", "It makes every call synchronous", "It removes the need for consumers", "It guarantees zero latency"], "Message queues", "Producers and consumers are decoupled."],
+["Which rate limiting algorithm allows bursts up to a capacity?", ["Token bucket", "Round robin", "Two-phase commit", "Binary search"], "Rate limiting", "Tokens refill at a steady rate."],
+["What is a benefit of microservices over a monolith?", ["Services can be deployed and scaled independently", "No network calls are needed", "Debugging is always simpler", "Transactions across services are trivial"], "Architecture styles", "The cost is distributed-system complexity."],
+["In a notification system, why put a queue before the email or SMS senders?", ["To absorb spikes and retry failed sends", "To increase message size", "To remove user preferences", "To make sending synchronous"], "Notification systems", "External providers can be slow or fail."],
+["In leader-follower replication, what can a read from a follower return?", ["Stale data", "Only newer data than the leader", "Nothing, followers cannot be read", "Uncommitted writes from other databases"], "Replication", "Asynchronous replication has lag."],
+["Which protocol suits pushing chat messages to a browser in real time?", ["WebSocket", "FTP", "SMTP", "DNS"], "Real-time communication", "WebSockets keep a two-way connection open."]
+],
+"Hard": [
+["What is a drawback of fan-out on write for a news feed?", ["Posts by accounts with huge followings cause massive writes", "Reads become very slow", "Feeds cannot be cached", "Followers cannot be stored"], "Feed design", "Hybrid designs treat celebrities differently."],
+["Why use consistent hashing?", ["Adding or removing a node moves only a small share of keys", "It sorts keys alphabetically", "It removes all hot keys", "It guarantees strong consistency"], "Consistent hashing", "Plain modulo hashing remaps most keys."],
+["How can many API servers enforce one shared rate limit?", ["Keep counters in a shared store with atomic updates", "Let each server count alone with the full limit", "Rely on client-side checks", "Restart servers periodically"], "Distributed rate limiting", "Atomicity prevents lost updates."],
+["What does eventual consistency promise?", ["Replicas converge if writes stop", "Every read returns the latest write", "Writes are never lost under any failure", "All nodes update in one transaction"], "Consistency models", "Reads may be stale for a while."],
+["What helps most in delivering video worldwide?", ["Adaptive bitrate streaming served through a CDN", "One central server", "Sending the full file before playback", "Storing video in relational rows"], "Video streaming", "Segments are cached near viewers."],
+["In Raft, when is a log entry committed by the leader?", ["When it is stored on a majority of nodes", "As soon as the leader receives it", "Only when every node has it", "After a fixed delay"], "Consensus", "A majority quorum tolerates minority failures."],
+["How do payment systems avoid charging twice when a request is retried?", ["Idempotency keys", "Longer timeouts only", "Disabling retries entirely", "Random request ids on each retry"], "Idempotency", "The same key returns the original result."],
+["Which data structure commonly backs search autocomplete?", ["Trie", "Stack", "Bloom filter alone", "Linked list"], "Search autocomplete", "Prefix lookups are natural in a trie."],
+["Which approach helps with a single very hot read key?", ["Cache or replicate that key across several nodes", "Put all keys on the same node", "Add an index to it", "Increase the request timeout"], "Hot keys", "Spreading reads removes the bottleneck."],
+["Which tool shows the path of one request across services?", ["Distributed tracing", "A load balancer weight", "A schema migration", "A code formatter"], "Observability", "Traces link spans with a shared id."]
+]
+}
+}

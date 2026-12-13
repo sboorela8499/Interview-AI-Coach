@@ -1,0 +1,26 @@
+import logging
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.api.routes import health, interviews, library, topics
+from app.core.config import get_settings
+from app.core.errors import register_handlers
+
+logging.basicConfig(level=logging.INFO)
+
+app = FastAPI(title="AI Interview Coach API")
+settings = get_settings()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.origins,
+    allow_methods=["GET", "POST", "DELETE"],
+    allow_headers=["Content-Type", "X-Client-Id"],
+)
+register_handlers(app)
+
+app.include_router(health.router)
+app.include_router(topics.router, prefix="/api/v1")
+app.include_router(interviews.router, prefix="/api/v1")
+app.include_router(library.router, prefix="/api/v1")

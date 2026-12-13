@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: interview-coach-api
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: XAI_API_KEY
+        sync: false          # set in the Render dashboard, never committed
+      - key: XAI_MODEL
+        value: grok-4
+      - key: ALLOWED_ORIGINS
+        sync: false          # the web service URL, e.g. https://interview-coach-web.onrender.com
+      - key: DATABASE_PATH
+        value: data/app.db   # change to /var/data/app.db if you attach a persistent disk
+    # Persistent disk (paid plans only) keeps SQLite across deploys:
+    # disk:
+    #   name: data
+    #   mountPath: /var/data
+    #   sizeGB: 1
+
+  - type: web
+    name: interview-coach-web
+    runtime: node
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: NEXT_PUBLIC_API_URL
+        sync: false          # the API service URL
