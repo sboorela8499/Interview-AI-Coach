@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+import { clearSession, getSession } from "@/lib/session";
+
 const BASE = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
 
 export class ApiError extends Error {
@@ -24,12 +26,13 @@ function clientId() {
 
 async function request(path, { method = "GET", body } = {}) {
   const isForm = typeof FormData !== "undefined" && body instanceof FormData;
+  const token = getSession()?.token;
   let res;
   try {
     res = await fetch(`${BASE}/api/v1${path}`, {
       method,
       cache: "no-store",
-      headers: { "X-Client-Id": clientId(), ...(body && !isForm && { "Content-Type": "application/json" }) },
+      headers: { "X-Client-Id": clientId(), ...(token && { Authorization: `Bearer ${token}` }), ...(body && !isForm && { "Content-Type": "application/json" }) },
       body: isForm ? body : body && JSON.stringify(body),
     });
   } catch {
@@ -38,6 +41,11 @@ async function request(path, { method = "GET", body } = {}) {
   if (res.status === 204) return null;
   const data = await res.json().catch(() => null);
   if (!res.ok) {
+    if (data?.error?.code === "sign_in_required") {
+      // The session expired: sign in again and come back.
+      clearSession();
+      window.location.assign(`/login?next=${encodeURIComponent(window.location.pathname)}`);
+    }
     throw new ApiError(data?.error?.code || "internal_error", data?.error?.message || "Something went wrong.", res.status);
   }
   return data;
@@ -46,6 +54,8 @@ async function request(path, { method = "GET", body } = {}) {
 const reportsInFlight = new Map();
 
 export const api = {
+  authConfig: () => request("/auth/config"),
+  signInWithGoogle: (credential) => request("/auth/google", { method: "POST", body: { credential, anonymous_id: clientId() } }),
   topics: () => request("/topics"),
   start: (topic, difficulty) => request("/interviews", { method: "POST", body: { topic, difficulty } }),
   interview: (id) => request(`/interviews/${encodeURIComponent(id)}`),

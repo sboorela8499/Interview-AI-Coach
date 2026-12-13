@@ -13,6 +13,7 @@ from app.negotiation.schemas import MessageRequest, NegotiationView, StartReques
 from app.negotiation.service import NegotiationService
 from app.negotiation.transcription import MAX_AUDIO_BYTES, GroqTranscriber, Transcriber, check_audio
 from app.services.groq_client import GroqClient
+from app.store.database import shared_database
 
 router = APIRouter(prefix="/negotiations")
 
@@ -20,7 +21,7 @@ router = APIRouter(prefix="/negotiations")
 @lru_cache
 def get_repository() -> NegotiationRepository:
     settings = get_settings()
-    repository = NegotiationRepository(settings.database_path)
+    repository = NegotiationRepository(shared_database(settings.database))
     if settings.session_ttl_days > 0:
         repository.purge_older_than(settings.session_ttl_days)
     return repository

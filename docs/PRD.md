@@ -375,3 +375,19 @@ Errors: `404 session_not_found`.
 - The coach is told never to advise lying or inventing competing offers.
 
 **Design:** `backend/app/negotiation/`, one responsibility per file. Scenarios are data (`scenarios.py`); the model, transcriber and repository are injected.
+
+---
+
+## 15. Sign-in and Saved Progress
+
+**Off by default.** Setting `GOOGLE_CLIENT_ID` turns it on; every data route then needs `Authorization: Bearer <session>`, and `X-Client-Id` no longer identifies anyone.
+
+**Flow:** `/login` shows Google's button, the browser gets a signed ID token, `POST /api/v1/auth/google` checks its signature, audience, issuer and expiry, and returns the app's own 30-day session. `GET /api/v1/auth/config` tells the frontend whether sign-in is on.
+
+**Owner id:** `google:<sub>`, stored where the anonymous browser id used to be. Name and email stay in the session token and are not stored in the database.
+
+**Migration:** on sign-in, that browser's anonymous history moves to the account.
+
+**Storage:** `DATABASE_URL` (Postgres) if set, otherwise SQLite at `DATABASE_PATH`. Resume reviews are still not saved.
+
+**Limits:** signing out only removes the session from that browser; changing `SESSION_SECRET` signs everyone out.

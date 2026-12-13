@@ -6,10 +6,10 @@ Practise technical interviews with AI. Pick a topic and a difficulty, answer six
 
 **https://interview-coach-web-zuy8.onrender.com**
 
-No sign-up needed. The site runs on Render's free plan, so:
+The site runs on Render's free plan, so:
 
 - The first visit after a quiet period can take 50 seconds or more while the server wakes up.
-- Your history is tied to your browser, and it is erased when the server restarts.
+- Without the setup below, no sign-in is needed: history is tied to your browser and erased when the server restarts.
 
 ## How it works
 
@@ -93,11 +93,24 @@ The tests use a stand-in for Groq, so they need no API key.
 | `GROQ_MODEL` | Backend | Groq model to use |
 | `ALLOWED_ORIGINS` | Backend | Frontend URLs allowed to call the API, comma-separated |
 | `DATABASE_PATH` | Backend | SQLite file location |
+| `DATABASE_URL` | Backend | Postgres URL, used instead of SQLite when set |
+| `GOOGLE_CLIENT_ID` | Backend | Turns on Sign in with Google |
+| `SESSION_SECRET` | Backend | Signs sign-in sessions. Never commit it. |
 | `NEXT_PUBLIC_API_URL` | Frontend | Backend URL. Read at build time |
 
 ## Deploy on Render
 
 [`render.yaml`](render.yaml) defines both services. In Render, create a **Blueprint** from this repository, then set `GROQ_API_KEY`, `ALLOWED_ORIGINS` and `NEXT_PUBLIC_API_URL`. Pushes to `main` redeploy automatically.
+
+## Sign in with Google and keep progress
+
+Both are off until you set them.
+
+1. **Google client ID.** In the [Google Cloud Console](https://console.cloud.google.com/apis/credentials), set up the OAuth consent screen (External, then publish it), and create an **OAuth client ID** of type **Web application**. Add your site's URL and `http://localhost:3000` under **Authorized JavaScript origins**. No redirect URI or client secret is needed.
+2. **Permanent database.** Render's free plan erases local files on every restart. Create a hosted Postgres (for example a free [Neon](https://neon.tech) project) and copy its connection URL.
+3. On the API service set `GOOGLE_CLIENT_ID`, `DATABASE_URL` and `SESSION_SECRET` (32 or more random characters; the Blueprint generates one).
+
+Once `GOOGLE_CLIENT_ID` is set, every page asks you to sign in. History made in a browser before signing in moves to the first account that signs in there, if it is still in the database.
 
 ## Project layout
 

@@ -40,8 +40,9 @@ export default function Dashboard() {
           <ScoreGauge score={stats.best_score} size={140} />
         </section>
       </div>
-      <div className="mt-4 grid grid-cols-3 gap-4">
+      <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
         <Stat label="Interviews" value={stats.total_sessions} />
+        <Stat label="Questions answered" value={stats.questions_answered ?? "–"} />
         <Stat label="Pass rate" value={stats.pass_rate === null ? "–" : `${stats.pass_rate}%`} />
         <Stat label="Day streak" value={stats.streak_days} />
       </div>

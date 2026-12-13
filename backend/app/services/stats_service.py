@@ -33,6 +33,7 @@ def build_stats(sessions: list[dict], pass_score: int) -> Stats:
     return Stats(
         total_sessions=len(sessions),
         completed=len(done),
+        questions_answered=sum(len(s["answers"]) for s in sessions),
         average_score=round(sum(scores) / len(scores)) if scores else None,
         best_score=max(scores) if scores else None,
         pass_rate=round(100 * sum(x >= pass_score for x in scores) / len(scores)) if scores else None,

@@ -12,9 +12,21 @@ class Settings(BaseSettings):
     groq_timeout_seconds: float = 60.0
     allowed_origins: str = "http://localhost:3000"
     database_path: str = "data/app.db"
+    database_url: str = ""  # a postgres:// URL; used instead of the file when set
+    google_client_id: str = ""  # setting this turns on sign-in
+    session_secret: str = ""
+    session_days: int = 30
     questions_per_interview: int = 6
     pass_score: int = 60
     session_ttl_days: int = 0  # 0 keeps history forever
+
+    @property
+    def database(self) -> str:
+        return self.database_url or self.database_path
+
+    @property
+    def auth_enabled(self) -> bool:
+        return bool(self.google_client_id)
 
     @property
     def origins(self) -> list[str]:

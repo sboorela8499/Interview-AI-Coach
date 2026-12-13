@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.api.deps import get_service
-from app.core.config import Settings
+from app.core.config import Settings, get_settings
 from app.main import app
 from app.services.interview_service import InterviewService
 from app.store.sqlite_store import SessionStore
@@ -77,9 +77,10 @@ def groq():
 
 @pytest.fixture
 def client(groq):
-    settings = Settings(groq_api_key="test", database_path=":memory:")
+    settings = Settings(groq_api_key="test", database_path=":memory:", database_url="", google_client_id="")
     svc = InterviewService(settings, SessionStore(":memory:"), groq)
     app.dependency_overrides[get_service] = lambda: svc
+    app.dependency_overrides[get_settings] = lambda: settings
     yield TestClient(app, raise_server_exceptions=False, headers={"X-Client-Id": CLIENT_ID})
     app.dependency_overrides.clear()
 

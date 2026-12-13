@@ -30,6 +30,10 @@ def interview_not_finished() -> AppError:
     return AppError(409, "interview_not_finished", "Finish all questions first.")
 
 
+def sign_in_required() -> AppError:
+    return AppError(401, "sign_in_required", "Please sign in to continue.")
+
+
 def model_busy() -> AppError:
     return AppError(503, "model_busy", "The AI is busy. Please try again in a moment.")
 

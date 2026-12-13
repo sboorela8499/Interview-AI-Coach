@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAuth } from "@/components/auth/AuthGate";
 
 const LINKS = [
   ["/dashboard", "Dashboard"],
@@ -16,12 +17,20 @@ const LINKS = [
 
 export default function Nav() {
   const path = usePathname();
+  const { user, signOut } = useAuth();
+  if (path === "/login") return null;
   return (
     <header className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-4 pt-5 sm:px-6">
       <Link href="/" className="flex items-center gap-2.5 font-title text-[17px] font-semibold">
         <span className="h-2.5 w-2.5 rounded-full bg-primary" aria-hidden="true" />
         AI Interview Coach
       </Link>
+      {user && (
+        <div className="order-last flex w-full items-center justify-end gap-3 text-[13px] text-muted">
+          <span className="truncate" title={user.email}>{user.name || user.email}</span>
+          <button type="button" onClick={signOut} className="rounded-full border border-line px-3 py-1 font-medium hover:bg-raised hover:text-fg">Sign out</button>
+        </div>
+      )}
       <nav aria-label="Main" className="flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-well p-1">
         {LINKS.map(([href, label]) => {
           const active = href === "/interview/new" ? path.startsWith("/interview") : path.startsWith(href);

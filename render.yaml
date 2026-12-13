@@ -18,6 +18,12 @@ services:
         sync: false          # the web service URL, e.g. https://interview-coach-web.onrender.com
       - key: DATABASE_PATH
         value: data/app.db   # change to /var/data/app.db if you attach a persistent disk
+      - key: DATABASE_URL
+        sync: false          # a hosted Postgres URL, so progress survives restarts
+      - key: GOOGLE_CLIENT_ID
+        sync: false          # setting this turns on "Sign in with Google"
+      - key: SESSION_SECRET
+        generateValue: true  # signs sign-in sessions
     # Persistent disk (paid plans only) keeps SQLite across deploys:
     # disk:
     #   name: data

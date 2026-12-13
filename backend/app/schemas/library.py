@@ -50,6 +50,7 @@ class ScorePoint(BaseModel):
 class Stats(BaseModel):
     total_sessions: int
     completed: int
+    questions_answered: int
     average_score: int | None
     best_score: int | None
     pass_rate: int | None
