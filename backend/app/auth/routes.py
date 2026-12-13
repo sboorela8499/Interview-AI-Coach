@@ -47,7 +47,8 @@ class SignInResponse(BaseModel):
 
 @router.get("/config")
 def config(settings: Settings = Depends(get_settings)):
-    return {"enabled": settings.auth_enabled, "google_client_id": settings.google_client_id}
+    client_id = settings.google_client_id if settings.auth_enabled else ""
+    return {"enabled": settings.auth_enabled, "google_client_id": client_id}
 
 
 @router.post("/google", response_model=SignInResponse)

@@ -23,9 +23,6 @@ app.add_middleware(
 )
 register_handlers(app)
 
-if settings.auth_enabled and len(settings.session_secret) < 32:
-    raise RuntimeError("Sign-in needs SESSION_SECRET with at least 32 characters.")
-
 app.include_router(health.router)
 app.include_router(auth.router, prefix="/api/v1")
 app.include_router(topics.router, prefix="/api/v1")

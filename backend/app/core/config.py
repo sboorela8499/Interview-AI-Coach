@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -12,21 +13,36 @@ class Settings(BaseSettings):
     groq_timeout_seconds: float = 60.0
     allowed_origins: str = "http://localhost:3000"
     database_path: str = "data/app.db"
-    database_url: str = ""  # a postgres:// URL; used instead of the file when set
-    google_client_id: str = ""  # setting this turns on sign-in
+    # Two switches. While off, their settings below are ignored.
+    auth_enabled: bool = False  # require Sign in with Google
+    postgres_enabled: bool = False  # store data in Postgres instead of the SQLite file
+    database_url: str = ""
+    google_client_id: str = ""
     session_secret: str = ""
     session_days: int = 30
     questions_per_interview: int = 6
     pass_score: int = 60
     session_ttl_days: int = 0  # 0 keeps history forever
 
-    @property
-    def database(self) -> str:
-        return self.database_url or self.database_path
+    @field_validator("auth_enabled", "postgres_enabled", mode="before")
+    @classmethod
+    def _empty_is_off(cls, v):
+        return False if v == "" else v
+
+    @model_validator(mode="after")
+    def _switched_on_means_configured(self):
+        # Refuse to start half set up, rather than run without sign-in or lose data.
+        if self.auth_enabled and not self.google_client_id:
+            raise ValueError("AUTH_ENABLED=true needs GOOGLE_CLIENT_ID.")
+        if self.auth_enabled and len(self.session_secret) < 32:
+            raise ValueError("AUTH_ENABLED=true needs SESSION_SECRET with at least 32 characters.")
+        if self.postgres_enabled and not self.database_url.startswith(("postgres://", "postgresql://")):
+            raise ValueError("POSTGRES_ENABLED=true needs DATABASE_URL, a postgresql:// address.")
+        return self
 
     @property
-    def auth_enabled(self) -> bool:
-        return bool(self.google_client_id)
+    def database(self) -> str:
+        return self.database_url if self.postgres_enabled else self.database_path
 
     @property
     def origins(self) -> list[str]:

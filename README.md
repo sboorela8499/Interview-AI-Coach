@@ -93,8 +93,10 @@ The tests use a stand-in for Groq, so they need no API key.
 | `GROQ_MODEL` | Backend | Groq model to use |
 | `ALLOWED_ORIGINS` | Backend | Frontend URLs allowed to call the API, comma-separated |
 | `DATABASE_PATH` | Backend | SQLite file location |
-| `DATABASE_URL` | Backend | Postgres URL, used instead of SQLite when set |
-| `GOOGLE_CLIENT_ID` | Backend | Turns on Sign in with Google |
+| `AUTH_ENABLED` | Backend | `true` requires Sign in with Google (default `false`) |
+| `POSTGRES_ENABLED` | Backend | `true` uses Postgres (default `false`) |
+| `DATABASE_URL` | Backend | Postgres URL |
+| `GOOGLE_CLIENT_ID` | Backend | Google OAuth client ID |
 | `SESSION_SECRET` | Backend | Signs sign-in sessions. Never commit it. |
 | `NEXT_PUBLIC_API_URL` | Frontend | Backend URL. Read at build time |
 
@@ -104,13 +106,20 @@ The tests use a stand-in for Groq, so they need no API key.
 
 ## Sign in with Google and keep progress
 
-Both are off until you set them.
+Both are optional and off by default, each with its own switch on the API service:
+
+| Switch | `false` (default) | `true` also needs |
+|---|---|---|
+| `AUTH_ENABLED` | No login page | `GOOGLE_CLIENT_ID`, `SESSION_SECRET` |
+| `POSTGRES_ENABLED` | SQLite file | `DATABASE_URL` |
+
+If a switch is `true` and something it needs is missing, the API refuses to start and Render keeps the previous version running.
 
 1. **Google client ID.** In the [Google Cloud Console](https://console.cloud.google.com/apis/credentials), set up the OAuth consent screen (External, then publish it), and create an **OAuth client ID** of type **Web application**. Add your site's URL and `http://localhost:3000` under **Authorized JavaScript origins**. No redirect URI or client secret is needed.
 2. **Permanent database.** Render's free plan erases local files on every restart. Create a hosted Postgres (for example a free [Neon](https://neon.tech) project) and copy its connection URL.
-3. On the API service set `GOOGLE_CLIENT_ID`, `DATABASE_URL` and `SESSION_SECRET` (32 or more random characters; the Blueprint generates one).
+3. On the API service, add the values and set the switches to `true`. `SESSION_SECRET` is 32 or more random characters; the Blueprint generates one.
 
-Once `GOOGLE_CLIENT_ID` is set, every page asks you to sign in. History made in a browser before signing in moves to the first account that signs in there, if it is still in the database.
+Once `AUTH_ENABLED` is `true`, every page asks you to sign in. History made in a browser before signing in moves to the first account that signs in there, if it is still in the database.
 
 ## Project layout
 

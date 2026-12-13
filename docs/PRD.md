@@ -380,7 +380,7 @@ Errors: `404 session_not_found`.
 
 ## 15. Sign-in and Saved Progress
 
-**Off by default.** Setting `GOOGLE_CLIENT_ID` turns it on; every data route then needs `Authorization: Bearer <session>`, and `X-Client-Id` no longer identifies anyone.
+**Off by default.** `AUTH_ENABLED=true` turns it on (needs `GOOGLE_CLIENT_ID` and `SESSION_SECRET`); every data route then needs `Authorization: Bearer <session>`, and `X-Client-Id` no longer identifies anyone.
 
 **Flow:** `/login` shows Google's button, the browser gets a signed ID token, `POST /api/v1/auth/google` checks its signature, audience, issuer and expiry, and returns the app's own 30-day session. `GET /api/v1/auth/config` tells the frontend whether sign-in is on.
 
@@ -388,6 +388,6 @@ Errors: `404 session_not_found`.
 
 **Migration:** on sign-in, that browser's anonymous history moves to the account.
 
-**Storage:** `DATABASE_URL` (Postgres) if set, otherwise SQLite at `DATABASE_PATH`. Resume reviews are still not saved.
+**Storage:** Postgres at `DATABASE_URL` when `POSTGRES_ENABLED=true`, otherwise SQLite at `DATABASE_PATH`. Resume reviews are still not saved.
 
 **Limits:** signing out only removes the session from that browser; changing `SESSION_SECRET` signs everyone out.

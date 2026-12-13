@@ -14,8 +14,8 @@ from app.negotiation.repository import NegotiationRepository
 from app.negotiation.routes import get_repository
 
 SECRET = "s" * 40
-ON = Settings(groq_api_key="test", database_path=":memory:", database_url="",
-              google_client_id="app-id", session_secret=SECRET)
+ON = Settings(groq_api_key="test", database_path=":memory:", auth_enabled=True,
+              postgres_enabled=False, google_client_id="app-id", session_secret=SECRET)
 
 
 class FakeGoogle:
@@ -41,7 +41,7 @@ def sign_in(api, who="asha", anonymous_id=None):
     return {"Authorization": f"Bearer {r.json()['token']}"}
 
 
-def test_without_a_client_id_nothing_changes(api):
+def test_with_sign_in_off_nothing_changes(api):
     assert api.get("/api/v1/auth/config").json() == {"enabled": False, "google_client_id": ""}
     assert api.get("/api/v1/sessions").status_code == 200
     assert api.post("/api/v1/auth/google", json={"credential": "x"}).status_code == 404
@@ -127,3 +127,29 @@ def test_google_token_is_checked():
         with pytest.raises(AppError) as e:
             verifier.verify(credential)
         assert e.value.code == "sign_in_failed"
+
+
+def settings(**values):
+    off = {"auth_enabled": False, "postgres_enabled": False, "google_client_id": "",
+           "session_secret": "", "database_url": ""}
+    return Settings(**{**off, **values})
+
+
+def test_switches_that_are_off_ignore_their_settings():
+    s = settings(google_client_id="app-id", database_url="postgresql://x/y", auth_enabled="")
+    assert not s.auth_enabled and s.database == s.database_path
+
+
+def test_postgres_switch_selects_the_url():
+    assert settings(postgres_enabled="true", database_url="postgresql://x/y").database == "postgresql://x/y"
+
+
+@pytest.mark.parametrize("values", [
+    {"auth_enabled": True},
+    {"auth_enabled": True, "google_client_id": "app-id", "session_secret": "short"},
+    {"postgres_enabled": True},
+    {"postgres_enabled": True, "database_url": "mysql://x/y"},
+])
+def test_switched_on_but_not_set_up_refuses_to_start(values):
+    with pytest.raises(ValueError):
+        settings(**values)

@@ -77,7 +77,7 @@ def groq():
 
 @pytest.fixture
 def client(groq):
-    settings = Settings(groq_api_key="test", database_path=":memory:", database_url="", google_client_id="")
+    settings = Settings(groq_api_key="test", database_path=":memory:", auth_enabled=False, postgres_enabled=False)
     svc = InterviewService(settings, SessionStore(":memory:"), groq)
     app.dependency_overrides[get_service] = lambda: svc
     app.dependency_overrides[get_settings] = lambda: settings
